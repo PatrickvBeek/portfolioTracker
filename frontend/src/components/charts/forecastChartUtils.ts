@@ -53,12 +53,16 @@ export const getForecastYAxisProps = (
     const lowerBand = Array.isArray(point.uncertaintyBand)
       ? point.uncertaintyBand[0]
       : undefined;
-    const seriesValues = options.includeCashFlow
-      ? [point.median, lowerBand, point.cashFlow]
-      : [point.median, lowerBand];
+    const rawCashFlow = point.cashFlow;
+    const cashFlow =
+      options.includeCashFlow &&
+      typeof rawCashFlow === "number" &&
+      rawCashFlow > 0
+        ? rawCashFlow
+        : undefined;
 
-    return seriesValues.filter((value): value is number =>
-      Number.isFinite(value)
+    return [point.median, lowerBand, cashFlow].filter(
+      (value): value is number => Number.isFinite(value)
     );
   });
 
