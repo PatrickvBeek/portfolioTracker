@@ -53,12 +53,16 @@ export const getForecastYAxisProps = (
     const lowerBand = Array.isArray(point.uncertaintyBand)
       ? point.uncertaintyBand[0]
       : undefined;
-    const seriesValues = options.includeCashFlow
-      ? [point.median, lowerBand, point.cashFlow]
-      : [point.median, lowerBand];
+    const rawCashFlow = point.cashFlow;
+    const cashFlow =
+      options.includeCashFlow &&
+      typeof rawCashFlow === "number" &&
+      rawCashFlow > 0
+        ? rawCashFlow
+        : undefined;
 
-    return seriesValues.filter((value): value is number =>
-      Number.isFinite(value)
+    return [point.median, lowerBand, cashFlow].filter(
+      (value): value is number => Number.isFinite(value)
     );
   });
 
@@ -88,7 +92,7 @@ export const deriveMonthlyContribution = (
 export const buildForecastChartData = (
   discountedResult: ForecastResult,
   startTimestamp: number,
-  currentCashFlow: number
+  startingCashFlow: number
 ): ForecastChartData => {
   const { median, confidenceLow, confidenceHigh, cashFlows } = discountedResult;
 
@@ -96,18 +100,18 @@ export const buildForecastChartData = (
     timestamp: addMonths(startTimestamp, index + 1).getTime(),
     median: median[index],
     uncertaintyBand: [confidenceLow[index], confidenceHigh[index]],
-    cashFlow: currentCashFlow + cashFlows[index],
+    cashFlow: startingCashFlow + cashFlows[index],
   }));
 };
 
 export const transformForecastToChartData = (
   forecastResult: ForecastResult,
   startTimestamp: number,
-  currentCashFlow: number,
+  startingCashFlow: number,
   inflationRate: number
 ): ForecastChartData =>
   buildForecastChartData(
     applyInflationDiscount(forecastResult, inflationRate),
     startTimestamp,
-    currentCashFlow
+    startingCashFlow
   );

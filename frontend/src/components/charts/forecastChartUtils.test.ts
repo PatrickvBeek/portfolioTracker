@@ -60,6 +60,21 @@ describe("buildForecastChartData", () => {
       },
     ]);
   });
+
+  it("keeps negative cash flow in the data", () => {
+    const result = buildForecastChartData(
+      {
+        median: [100],
+        confidenceLow: [80],
+        confidenceHigh: [120],
+        cashFlows: [-250],
+      },
+      new Date(2021, 0, 15).getTime(),
+      0
+    );
+
+    expect(result[0]?.cashFlow).toBe(-250);
+  });
 });
 
 describe("transformForecastToChartData", () => {
@@ -112,6 +127,17 @@ describe("getForecastYAxisProps", () => {
     });
 
     expect(props.domain?.[1]).toBeCloseTo(1_100_000);
+  });
+
+  it("excludes negative cash flow from the domain", () => {
+    const withNegative = getForecastYAxisProps(
+      [point(200, [100, 300], -1_000_000)],
+      { includeCashFlow: true }
+    );
+    const withoutCashFlow = getForecastYAxisProps([point(200, [100, 300])]);
+
+    expect(withNegative.domain).toEqual(withoutCashFlow.domain);
+    expect(withNegative.domain?.[0]).toBe(0);
   });
 
   it("uses the median and lower band for bottom and top", () => {
