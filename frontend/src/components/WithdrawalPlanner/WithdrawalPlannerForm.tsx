@@ -293,8 +293,8 @@ const PercentField = ({
         onBlur={() => setDraft(undefined)}
       />
       <p id="withdrawal-inflation-helper" className={styles.helperText}>
-        Raises withdrawals at {percent}% per year and converts results to
-        today's money.
+        Raises withdrawals at {percent}% per year and converts results and
+        historical contributions to today's money.
       </p>
     </div>
   );

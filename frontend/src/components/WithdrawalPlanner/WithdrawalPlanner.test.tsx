@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { getTestOrdersGroupedByAsset, getTestPortfolio } from "pt-domain";
 import type { ReactNode } from "react";
+import { ResponsiveContainer } from "recharts";
 import { vi } from "vitest";
 import { customRender, customWaitFor } from "../../testUtils/componentHelpers";
 import { setUserData } from "../../testUtils/localStorage";
@@ -11,10 +12,6 @@ vi.mock("../charts/ChartContainer", () => ({
   ChartContainer: ({ children }: { children: ReactNode }) => (
     <div data-testid="chart-container">{children}</div>
   ),
-}));
-
-vi.mock("../charts/ForecastChartBody", () => ({
-  ForecastChartBody: () => <div data-testid="forecast-chart-body" />,
 }));
 
 const portfolioName = "plannerPortfolio";
@@ -49,7 +46,11 @@ mockNetwork({
 
 const renderPlanner = () =>
   customRender({
-    component: <WithdrawalPlanner portfolioNames={[portfolioName]} />,
+    component: (
+      <ResponsiveContainer width={800} height={400}>
+        <WithdrawalPlanner portfolioNames={[portfolioName]} />
+      </ResponsiveContainer>
+    ),
   });
 
 const getSimulateButton = () =>
@@ -87,6 +88,17 @@ describe("WithdrawalPlanner", () => {
 
     expect(await waitForResult()).toBeInTheDocument();
     expect(screen.getByTestId("chart-container")).toBeInTheDocument();
+  });
+
+  it("renders the net contributions label in the chart legend", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+
+    await user.click(getSimulateButton());
+
+    expect(
+      await screen.findByText("Net contributions (today's euros)")
+    ).toHaveClass("recharts-legend-item-text");
   });
 
   it("submits with Enter", async () => {

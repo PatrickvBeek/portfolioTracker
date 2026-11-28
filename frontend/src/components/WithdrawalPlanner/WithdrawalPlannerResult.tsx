@@ -90,6 +90,7 @@ const buildWithdrawalResultView = (
 const CHART_LABELS = {
   band: `${WITHDRAWAL_CONFIDENCE_PERCENT}% simulated range`,
   median: "Market value (median, today's euros)",
+  cashFlow: "Net contributions (today's euros)",
 };
 
 function WithdrawalSummary({ summary, scenario }: WithdrawalSummaryProps) {

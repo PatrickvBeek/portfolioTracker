@@ -1,8 +1,10 @@
 import {
   GbmParameters,
+  Portfolio,
   WithdrawalForecastInput,
   WithdrawalForecastResult,
   applyInflationDiscount,
+  getTotalCashFlowAt,
   runWithdrawalForecast,
 } from "pt-domain";
 import { useState } from "react";
@@ -84,6 +86,17 @@ type PlanReadiness =
 
 const toMonths = (years: number): number => Math.round(years * 12);
 
+const getRealNetContributions = (
+  portfolios: Portfolio[],
+  planStart: number,
+  inflationRate: number
+): number =>
+  portfolios.reduce(
+    (total, portfolio) =>
+      total + getTotalCashFlowAt(portfolio, planStart, inflationRate),
+    0
+  );
+
 const hasPositivePhase = (
   accumulationYears: number,
   decumulationYears: number
@@ -140,7 +153,7 @@ const buildResult = (
   forecastInput: WithdrawalForecastInput,
   startingValue: number,
   planStart: number,
-  cashFlow: number
+  startingCashFlow: number
 ): WithdrawalPlannerResultData => {
   const discounted = applyInflationDiscount(
     forecast,
@@ -159,7 +172,7 @@ const buildResult = (
       atRetirement,
       atPlanEnd: median[median.length - 1],
     },
-    chartData: buildForecastChartData(discounted, planStart, cashFlow),
+    chartData: buildForecastChartData(discounted, planStart, startingCashFlow),
   };
 };
 
@@ -168,7 +181,7 @@ const computeResult = (
   readiness: { startingValue: number; gbm: GbmParameters },
   derivedContribution: number | undefined,
   planStart: number,
-  cashFlow: number
+  startingCashFlow: number
 ): WithdrawalPlannerResultData => {
   const forecastInput = buildForecastInput(
     parameters,
@@ -185,7 +198,7 @@ const computeResult = (
     forecastInput,
     readiness.startingValue,
     planStart,
-    cashFlow
+    startingCashFlow
   );
 };
 
@@ -250,7 +263,7 @@ export const useWithdrawalPlanner = (
         readiness,
         derivedContribution,
         planStart,
-        cashFlow
+        getRealNetContributions(portfolios, planStart, parameters.inflationRate)
       ),
     });
   };
