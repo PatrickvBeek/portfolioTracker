@@ -1,18 +1,12 @@
 import { act } from "@testing-library/react";
 import { getTestPortfolio, getTestOrdersGroupedByAsset } from "pt-domain";
-import { HttpResponse, http } from "msw";
 import { vi } from "vitest";
 import {
   customRenderHook,
   customWaitFor,
 } from "../../testUtils/componentHelpers";
 import { setUserData } from "../../testUtils/localStorage";
-import {
-  getPriceResponse,
-  mockNetwork,
-  resetMockNetwork,
-  server,
-} from "../../testUtils/networkMock";
+import { getPriceResponse, mockNetwork } from "../../testUtils/networkMock";
 import {
   useWithdrawalPlanner,
   type WithdrawalPlannerHookResult,
@@ -241,12 +235,9 @@ describe("useWithdrawalPlanner", () => {
   });
 
   it("reports a market value error when prices cannot be loaded", async () => {
-    server.use(
-      http.get(
-        "https://www.alphavantage.co/query",
-        () => new HttpResponse(null, { status: 500 })
-      )
-    );
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new TypeError("Failed to fetch"));
 
     try {
       const { result } = customRenderHook(() =>
@@ -259,7 +250,7 @@ describe("useWithdrawalPlanner", () => {
       expect(result.current.state).toEqual({ status: "error" });
       expect(result.current.canSimulate).toBe(false);
     } finally {
-      resetMockNetwork();
+      fetchSpy.mockRestore();
     }
   });
 });
