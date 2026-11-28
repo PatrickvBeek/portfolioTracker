@@ -63,6 +63,14 @@ _Avoid_: Sharpe ratio, risk-adjusted return
 **Time-Weighted Return (TWR)**:
 A portfolio return metric that neutralizes the effect of cash flows, computed from market value and cash flow history.
 
+**Cash Flow**:
+The net money a portfolio has committed through its activities. Purchases add to it; sales and dividend payouts subtract from it.
+_Avoid_: contributions, deposits
+
+**Net Contributions**:
+The cumulative cash flow of one or more portfolios, expressed in the purchasing power of a reference date.
+_Avoid_: invested capital, cost basis
+
 **Accumulation Forecast**:
 A Monte Carlo simulation using Geometric Brownian Motion to project future portfolio values with confidence bands, given a recurring nominal contribution.
 _Avoid_: GBM forecast, contribution forecast
