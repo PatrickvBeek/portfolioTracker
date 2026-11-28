@@ -101,6 +101,51 @@ describe("WithdrawalPlanner", () => {
     ).toHaveClass("recharts-legend-item-text");
   });
 
+  it("presents an accumulation-only plan without withdrawal outcomes", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+
+    await user.clear(screen.getByLabelText("Years in retirement"));
+    await user.type(screen.getByLabelText("Years in retirement"), "0");
+    await user.click(getSimulateButton());
+
+    expect(await screen.findByText("Projected balance")).toBeInTheDocument();
+    expect(screen.queryByText("At retirement")).not.toBeInTheDocument();
+    expect(screen.queryByText("At plan end")).not.toBeInTheDocument();
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/of simulations fund the full plan/)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/cannot cover the intended withdrawal/)
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/ran out of money/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/de-risk at retirement/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("chart-container")).toBeInTheDocument();
+    expect(screen.getByText(/Based on .* simulations\./)).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText("Years in retirement"));
+    await user.type(screen.getByLabelText("Years in retirement"), "20");
+
+    expect(screen.getByText("Projected balance")).toBeInTheDocument();
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+  });
+
+  it("renders no result for a plan with both phases at zero", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+
+    await user.clear(screen.getByLabelText("Years until retirement"));
+    await user.type(screen.getByLabelText("Years until retirement"), "0");
+    await user.clear(screen.getByLabelText("Years in retirement"));
+    await user.type(screen.getByLabelText("Years in retirement"), "0");
+
+    expect(await screen.findByText("Set at least one phase.")).toBeTruthy();
+    expect(getSimulateButton()).toBeDisabled();
+    expect(screen.queryByText("Projected balance")).not.toBeInTheDocument();
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+  });
+
   it("submits with Enter", async () => {
     const { user } = renderPlanner();
     await waitForSimulateEnabled();

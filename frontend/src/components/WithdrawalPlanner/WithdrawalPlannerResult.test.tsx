@@ -47,6 +47,7 @@ const buildState = (
     status,
     scenario: options.scenario ?? "market",
     result: {
+      hasWithdrawalPhase: true,
       summary: options.summary ?? getTestWithdrawalSummary(),
       chartData: options.data ?? chartData,
     },
