@@ -16,7 +16,15 @@ const addMonths = (ts: number, months: number): number => {
   return d.getTime();
 };
 
-const MS_PER_YEAR = 1000 * 60 * 60 * 24 * 365.25;
+export const MS_PER_YEAR = 1000 * 60 * 60 * 24 * 365.25;
+
+export const compoundFromAnchor = (
+  anchorTs: number,
+  anchorValue: number,
+  ts: number,
+  annualRate: number
+): number =>
+  anchorValue * Math.pow(1 + annualRate, (ts - anchorTs) / MS_PER_YEAR);
 
 const monthlyTimestamps = function* (
   start: number,
@@ -28,14 +36,6 @@ const monthlyTimestamps = function* (
     current = addMonths(current, 1);
   }
 };
-
-const compoundFromAnchor = (
-  anchorTs: number,
-  anchorValue: number,
-  ts: number,
-  annualRate: number
-): number =>
-  anchorValue * Math.pow(1 + annualRate, (ts - anchorTs) / MS_PER_YEAR);
 
 /**
  * Merges a real (normalized) inflation index with a constant-rate compound

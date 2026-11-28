@@ -26,7 +26,7 @@ import {
   pickValueFromHistory,
   removeDuplicatesAtSameTimeStamp,
 } from "../portfolioHistory/history.derivers";
-import { deflateByIndex } from "../portfolioHistory/inflation";
+import { deflateByIndex, MS_PER_YEAR } from "../portfolioHistory/inflation";
 import { History } from "../portfolioHistory/history.entities";
 import { updateBy } from "../utils/arrays";
 import { isFloatPositive } from "../utils/floats";
@@ -513,8 +513,6 @@ export const getProfitHistory = (
     };
   });
 };
-
-const MS_PER_YEAR = 1000 * 60 * 60 * 24 * 365.25;
 
 export const getPortfolioAgeYears = (
   portfolio: Portfolio,
