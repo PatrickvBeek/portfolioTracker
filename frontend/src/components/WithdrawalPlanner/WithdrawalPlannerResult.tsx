@@ -18,19 +18,26 @@ type WithdrawalPlannerResultProps = {
 type WithdrawalSummaryProps = {
   summary: WithdrawalResultSummary;
   scenario: ForecastScenario;
+  hasWithdrawalPhase: boolean;
 };
 
-type WithdrawalResultView = {
+type SuccessView = {
   successPercent: number;
   outcomeText: string;
   successLabel: string;
   ruinLabel: string;
   outcomeNote: string;
-  retirementText: string;
-  planEndText: string;
+  showRuinNote: boolean;
+};
+
+type SimulationNotes = {
   simulationNote: string;
   assumptionNote: string;
-  showRuinNote: boolean;
+};
+
+type BalanceCheckpoint = {
+  label: string;
+  value: string;
 };
 
 const describeProbability = (probability: number, percent: number): string => {
@@ -64,10 +71,7 @@ const buildRuinSentence = (
   return `About 1 in ${oneIn} simulations cannot cover the intended withdrawal.`;
 };
 
-const buildWithdrawalResultView = (
-  summary: WithdrawalResultSummary,
-  scenario: ForecastScenario
-): WithdrawalResultView => {
+const buildSuccessView = (summary: WithdrawalResultSummary): SuccessView => {
   const successProbability = 1 - summary.ruinedCount / summary.simulationCount;
   const successPercent = Math.round(successProbability * 100);
   const ruinPercent = 100 - successPercent;
@@ -79,13 +83,36 @@ const buildWithdrawalResultView = (
     successLabel,
     ruinLabel: describeProbability(1 - successProbability, ruinPercent),
     outcomeNote: buildRuinSentence(summary),
-    retirementText: formatEuroAmount(summary.atRetirement),
-    planEndText: formatEuroAmount(summary.atPlanEnd),
-    simulationNote: `Based on ${summary.simulationCount.toLocaleString()} simulations.`,
-    assumptionNote: `Based on ${scenario} return assumptions.`,
     showRuinNote: roundsToZero(summary.atPlanEnd),
   };
 };
+
+const buildSimulationNotes = (
+  summary: WithdrawalResultSummary,
+  scenario: ForecastScenario
+): SimulationNotes => ({
+  simulationNote: `Based on ${summary.simulationCount.toLocaleString()} simulations.`,
+  assumptionNote: `Based on ${scenario} return assumptions.`,
+});
+
+const buildBalanceCheckpoints = (
+  summary: WithdrawalResultSummary,
+  hasWithdrawalPhase: boolean
+): BalanceCheckpoint[] =>
+  hasWithdrawalPhase
+    ? [
+        {
+          label: "At retirement",
+          value: formatEuroAmount(summary.atRetirement),
+        },
+        { label: "At plan end", value: formatEuroAmount(summary.atPlanEnd) },
+      ]
+    : [
+        {
+          label: "Projected balance",
+          value: formatEuroAmount(summary.atPlanEnd),
+        },
+      ];
 
 const CHART_LABELS = {
   band: `${WITHDRAWAL_CONFIDENCE_PERCENT}% simulated range`,
@@ -93,50 +120,66 @@ const CHART_LABELS = {
   cashFlow: "Net contributions (today's euros)",
 };
 
-function WithdrawalSummary({ summary, scenario }: WithdrawalSummaryProps) {
-  const view = buildWithdrawalResultView(summary, scenario);
+const BalanceMetric = ({ label, value }: { label: string; value: string }) => (
+  <div className="flex flex-col gap-1">
+    <dt className={styles.metricLabel}>{label}</dt>
+    <dd className={styles.metricValue}>{value}</dd>
+  </div>
+);
+
+function WithdrawalSummary({
+  summary,
+  scenario,
+  hasWithdrawalPhase,
+}: WithdrawalSummaryProps) {
+  const notes = buildSimulationNotes(summary, scenario);
+  const checkpoints = buildBalanceCheckpoints(summary, hasWithdrawalPhase);
+  const success = hasWithdrawalPhase ? buildSuccessView(summary) : undefined;
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className={styles.headline}>{view.outcomeText}</h2>
-      <div
-        className={styles.meter}
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={view.successPercent}
-        aria-label="Share of simulations that fund the full plan"
-        aria-valuetext={view.outcomeText}
-      >
-        <div
-          className={styles.meterSuccess}
-          data-testid="meter-success"
-          style={{ width: `${view.successPercent}%` }}
-        />
-        <div className={styles.meterRuin} data-testid="meter-ruin" />
-      </div>
-      <div className={styles.meterLabels}>
-        <span>success {view.successLabel}</span>
-        <span>ruin {view.ruinLabel}</span>
-      </div>
-      <p className={styles.bodyText}>{view.outcomeNote}</p>
+      {success && (
+        <>
+          <h2 className={styles.headline}>{success.outcomeText}</h2>
+          <div
+            className={styles.meter}
+            role="meter"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={success.successPercent}
+            aria-label="Share of simulations that fund the full plan"
+            aria-valuetext={success.outcomeText}
+          >
+            <div
+              className={styles.meterSuccess}
+              data-testid="meter-success"
+              style={{ width: `${success.successPercent}%` }}
+            />
+            <div className={styles.meterRuin} data-testid="meter-ruin" />
+          </div>
+          <div className={styles.meterLabels}>
+            <span>success {success.successLabel}</span>
+            <span>ruin {success.ruinLabel}</span>
+          </div>
+          <p className={styles.bodyText}>{success.outcomeNote}</p>
+        </>
+      )}
       <dl className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <dt className={styles.metricLabel}>At retirement</dt>
-          <dd className={styles.metricValue}>{view.retirementText}</dd>
-        </div>
-        <div className="flex flex-col gap-1">
-          <dt className={styles.metricLabel}>At plan end</dt>
-          <dd className={styles.metricValue}>{view.planEndText}</dd>
-        </div>
+        {checkpoints.map((checkpoint) => (
+          <BalanceMetric
+            key={checkpoint.label}
+            label={checkpoint.label}
+            value={checkpoint.value}
+          />
+        ))}
       </dl>
-      {view.showRuinNote && (
+      {success?.showRuinNote && (
         <p className={styles.ruinNote}>
           The median simulation is ruined before the plan ends.
         </p>
       )}
-      <p className={styles.note}>{view.simulationNote}</p>
-      <p className={styles.headlineMuted}>{view.assumptionNote}</p>
+      <p className={styles.note}>{notes.simulationNote}</p>
+      <p className={styles.headlineMuted}>{notes.assumptionNote}</p>
     </div>
   );
 }
@@ -150,19 +193,26 @@ function ResultContent({
 }) {
   return (
     <>
-      <WithdrawalSummary summary={result.summary} scenario={scenario} />
+      <WithdrawalSummary
+        summary={result.summary}
+        scenario={scenario}
+        hasWithdrawalPhase={result.hasWithdrawalPhase}
+      />
       {result.chartData.length > 0 && (
         <>
           <ChartContainer isLoading={false}>
             <ForecastChartBody data={result.chartData} labels={CHART_LABELS} />
           </ChartContainer>
-          <div className={styles.info}>
-            <Info className={styles.infoIcon} aria-hidden={true} />
-            <span>
-              This forecast assumes the same allocation throughout. If you plan
-              to de-risk at retirement, ruin risk may be higher than shown.
-            </span>
-          </div>
+          {result.hasWithdrawalPhase && (
+            <div className={styles.info}>
+              <Info className={styles.infoIcon} aria-hidden={true} />
+              <span>
+                This forecast assumes the same allocation throughout. If you
+                plan to de-risk at retirement, ruin risk may be higher than
+                shown.
+              </span>
+            </div>
+          )}
         </>
       )}
     </>

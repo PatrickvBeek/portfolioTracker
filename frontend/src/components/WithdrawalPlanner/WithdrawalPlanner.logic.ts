@@ -52,6 +52,7 @@ export interface WithdrawalResultSummary {
 }
 
 export interface WithdrawalPlannerResultData {
+  hasWithdrawalPhase: boolean;
   summary: WithdrawalResultSummary;
   chartData: ForecastChartData;
 }
@@ -166,6 +167,7 @@ const buildResult = (
       : median[forecastInput.accumulationMonths - 1];
 
   return {
+    hasWithdrawalPhase: forecastInput.decumulationMonths > 0,
     summary: {
       ruinedCount: forecast.ruinedCount,
       simulationCount: forecastInput.simulationCount,
