@@ -26,7 +26,11 @@ import {
   pickValueFromHistory,
   removeDuplicatesAtSameTimeStamp,
 } from "../portfolioHistory/history.derivers";
-import { deflateByIndex, MS_PER_YEAR } from "../portfolioHistory/inflation";
+import {
+  compoundFromAnchor,
+  deflateByIndex,
+  MS_PER_YEAR,
+} from "../portfolioHistory/inflation";
 import { History } from "../portfolioHistory/history.entities";
 import { updateBy } from "../utils/arrays";
 import { isFloatPositive } from "../utils/floats";
@@ -308,6 +312,23 @@ export const getTotalCashFlowHistory = (portfolio: Portfolio) =>
 
 export const getTotalCashFlow = (portfolio: Portfolio): number =>
   last(getTotalCashFlowHistory(portfolio))?.value ?? 0;
+
+export const getTotalCashFlowAt = (
+  portfolio: Portfolio,
+  at: number,
+  annualInflationRate: number
+): number =>
+  sum(
+    differentiateNumberHistory(getTotalCashFlowHistory(portfolio)).map(
+      (point) =>
+        compoundFromAnchor(
+          point.timestamp,
+          point.value,
+          at,
+          annualInflationRate
+        )
+    )
+  );
 
 const getCashFlowsMergedAtSameTimestamp = (
   portfolio: Portfolio

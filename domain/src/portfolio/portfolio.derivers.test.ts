@@ -37,6 +37,7 @@ import {
   getRealTimeWeightedReturn,
   getTimeWeightedReturnHistory,
   getTotalCashFlow,
+  getTotalCashFlowAt,
   isOrderValidForPortfolio,
   portfolioContainsOrder,
 } from "./portfolio.derivers";
@@ -750,6 +751,40 @@ describe("The Portfolio deriver", () => {
 
     it("returns 0 for a portfolio with no orders", () => {
       expect(getTotalCashFlow(getTestPortfolio({}))).toBe(0);
+    });
+  });
+
+  describe("getTotalCashFlowAt", () => {
+    it("inflates each activity flow to the given date", () => {
+      const at = new Date("2024-12-31T06:00:00.000Z").getTime();
+      const portfolio = getTestPortfolio({
+        orders: getTestOrdersGroupedByAsset([
+          {
+            asset: "a1",
+            timestamp: "2024-01-01T00:00:00.000Z",
+            sharePrice: 100,
+            pieces: 10,
+            orderFee: 1,
+            taxes: 0,
+          },
+          {
+            asset: "a1",
+            timestamp: "2024-12-31T06:00:00.000Z",
+            sharePrice: 50,
+            pieces: 1,
+            orderFee: 0,
+            taxes: 0,
+          },
+        ]),
+      });
+
+      expect(getTotalCashFlowAt(portfolio, at, 0.1)).toBeCloseTo(1151.1, 10);
+    });
+
+    it("returns 0 for a portfolio with no orders", () => {
+      expect(getTotalCashFlowAt(getTestPortfolio({}), Date.now(), 0.02)).toBe(
+        0
+      );
     });
   });
 
