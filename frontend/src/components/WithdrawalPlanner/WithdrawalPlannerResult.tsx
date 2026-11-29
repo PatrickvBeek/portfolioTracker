@@ -213,7 +213,11 @@ function ResultContent({
             </p>
           </div>
           <ChartContainer isLoading={false}>
-            <ForecastChartBody data={result.chartData} labels={chartLabels} />
+            <ForecastChartBody
+              data={result.chartData}
+              labels={chartLabels}
+              retirementTimestamp={result.retirementTimestamp}
+            />
           </ChartContainer>
           {result.hasWithdrawalPhase && (
             <div className={styles.info}>

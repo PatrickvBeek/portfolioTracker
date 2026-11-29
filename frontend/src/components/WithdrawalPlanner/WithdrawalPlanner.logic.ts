@@ -8,6 +8,7 @@ import {
   runWithdrawalForecast,
 } from "pt-domain";
 import { useState } from "react";
+import { addMonths } from "../../utility/dates";
 import { useGetPortfoliosByNames } from "../../userDataContext";
 import {
   useCashFlow,
@@ -51,6 +52,7 @@ export interface WithdrawalResultSummary {
 
 export interface WithdrawalPlannerResultData {
   hasWithdrawalPhase: boolean;
+  retirementTimestamp?: number;
   summary: WithdrawalResultSummary;
   chartData: ForecastChartData;
 }
@@ -165,8 +167,15 @@ const buildResult = (
       ? startingValue
       : median[forecastInput.accumulationMonths - 1];
 
+  const hasWithdrawalPhase = forecastInput.decumulationMonths > 0;
+  const retirementTimestamp =
+    forecastInput.accumulationMonths > 0 && hasWithdrawalPhase
+      ? addMonths(planStart, forecastInput.accumulationMonths).getTime()
+      : undefined;
+
   return {
-    hasWithdrawalPhase: forecastInput.decumulationMonths > 0,
+    hasWithdrawalPhase,
+    retirementTimestamp,
     summary: {
       ruinedCount: forecast.ruinedCount,
       simulationCount: forecastInput.simulationCount,
