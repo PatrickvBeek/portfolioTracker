@@ -1,34 +1,22 @@
 import { extent as d3Extent } from "d3-array";
 import { scaleLinear as d3LinearScale } from "d3-scale";
-import { applyInflationDiscount, ForecastResult } from "pt-domain";
+import { ForecastResult } from "pt-domain";
 import { YAxisProps } from "recharts";
 import { addMonths } from "../../utility/dates";
-import { formatAxisValue, getAxisUnit } from "./chartUtils";
-import { ChartDataPoint } from "./chartTypes";
+import { formatAxisValue, getAxisUnit } from "../charts/chartUtils";
+import { ChartDataPoint } from "../charts/chartTypes";
 
-export type ForecastChartDataSets = "median" | "uncertaintyBand" | "cashFlow";
-export type ForecastChartData = ChartDataPoint<ForecastChartDataSets>[];
+export type WithdrawalPlannerChartDataSets =
+  | "median"
+  | "uncertaintyBand"
+  | "cashFlow";
+export type WithdrawalPlannerChartData =
+  ChartDataPoint<WithdrawalPlannerChartDataSets>[];
 
-export const FORECAST_SIMULATION_COUNT = 1000;
-
-export const FORECAST_CONFIDENCE_LEVELS = {
-  "50": 50,
-  "68": 68,
-  "90": 90,
-} as const;
-
-export type ForecastConfidenceLevel =
-  (typeof FORECAST_CONFIDENCE_LEVELS)[keyof typeof FORECAST_CONFIDENCE_LEVELS];
-
-export const levelToPercentiles = (
-  level: ForecastConfidenceLevel
-): [number, number] => [50 - level / 2, 50 + level / 2];
-
-const CONTRIBUTION_ROUNDING_STEP = 50;
 const AXIS_HEADROOM = 0.1;
 const AXIS_TICK_COUNT = 5;
 
-export type ForecastAxisProps = Omit<
+export type PlannerChartAxisProps = Omit<
   Partial<YAxisProps>,
   "domain" | "ticks" | "tickFormatter"
 > & {
@@ -37,7 +25,7 @@ export type ForecastAxisProps = Omit<
   tickFormatter: (value: number) => string;
 };
 
-const buildNumericAxis = (values: number[]): ForecastAxisProps => {
+const buildNumericAxis = (values: number[]): PlannerChartAxisProps => {
   const [rawMin, rawMax] = d3Extent(values);
   const min = rawMin ?? 0;
   const max = rawMax ?? 0;
@@ -58,10 +46,10 @@ const buildNumericAxis = (values: number[]): ForecastAxisProps => {
   };
 };
 
-export const getForecastYAxisProps = (
-  data: ForecastChartData,
+export const getPlannerChartYAxisProps = (
+  data: WithdrawalPlannerChartData,
   options: { includeCashFlow?: boolean } = {}
-): ForecastAxisProps => {
+): PlannerChartAxisProps => {
   const values = data.flatMap((point) => {
     const lowerBand = Array.isArray(point.uncertaintyBand)
       ? point.uncertaintyBand[0]
@@ -82,31 +70,11 @@ export const getForecastYAxisProps = (
   return buildNumericAxis(values);
 };
 
-export const deriveMonthlyContribution = (
-  cashFlow: number,
-  portfolioAgeYears: number
-): number | undefined => {
-  if (
-    !Number.isFinite(cashFlow) ||
-    !Number.isFinite(portfolioAgeYears) ||
-    portfolioAgeYears <= 0
-  ) {
-    return undefined;
-  }
-
-  const monthlyAverage = cashFlow / portfolioAgeYears / 12;
-  return Math.max(
-    0,
-    CONTRIBUTION_ROUNDING_STEP *
-      Math.round(monthlyAverage / CONTRIBUTION_ROUNDING_STEP)
-  );
-};
-
-export const buildForecastChartData = (
+export const buildPlannerChartData = (
   discountedResult: ForecastResult,
   startTimestamp: number,
   startingCashFlow: number
-): ForecastChartData => {
+): WithdrawalPlannerChartData => {
   const { median, confidenceLow, confidenceHigh, cashFlows } = discountedResult;
 
   return median.map((_: number, index: number) => ({
@@ -116,15 +84,3 @@ export const buildForecastChartData = (
     cashFlow: startingCashFlow + cashFlows[index],
   }));
 };
-
-export const transformForecastToChartData = (
-  forecastResult: ForecastResult,
-  startTimestamp: number,
-  startingCashFlow: number,
-  inflationRate: number
-): ForecastChartData =>
-  buildForecastChartData(
-    applyInflationDiscount(forecastResult, inflationRate),
-    startTimestamp,
-    startingCashFlow
-  );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DEFAULT_INFLATION_RATE } from "../../hooks/inflation/inflationHooks";
-import { FORECAST_CONFIDENCE_LEVELS } from "../charts/forecastChartUtils";
 import {
+  PLANNER_CONFIDENCE_LEVELS,
   type WithdrawalPlannerParameters,
   useWithdrawalPlanner,
 } from "./WithdrawalPlanner.logic";
@@ -16,7 +16,7 @@ const DEFAULT_PARAMETERS: WithdrawalPlannerParameters = {
   monthlyContribution: null,
   monthlyWithdrawal: null,
   inflationRate: DEFAULT_INFLATION_RATE,
-  confidenceLevel: FORECAST_CONFIDENCE_LEVELS["90"],
+  confidenceLevel: PLANNER_CONFIDENCE_LEVELS["90"],
 };
 
 const WithdrawalPlanner = ({

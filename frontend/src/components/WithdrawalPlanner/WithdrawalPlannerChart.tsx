@@ -16,31 +16,31 @@ import {
   DEFAULT_LINE_PROPS,
   getTimeAxisProps,
   TOOLTIP_STYLE,
-} from "./chartUtils";
+} from "../charts/chartUtils";
 import {
-  ForecastChartData,
-  ForecastChartDataSets,
-  getForecastYAxisProps,
-} from "./forecastChartUtils";
+  WithdrawalPlannerChartData,
+  WithdrawalPlannerChartDataSets,
+  getPlannerChartYAxisProps,
+} from "./WithdrawalPlannerChart.logic";
 
 const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat(undefined, {
   month: "short",
   year: "numeric",
 });
 
-export interface ForecastChartLabels {
+export interface WithdrawalPlannerChartLabels {
   band: string;
   median: string;
   cashFlow?: string;
 }
 
-export const ForecastChartBody = ({
+export const WithdrawalPlannerChart = ({
   data,
   labels,
   retirementTimestamp,
 }: {
-  data: ForecastChartData;
-  labels: ForecastChartLabels;
+  data: WithdrawalPlannerChartData;
+  labels: WithdrawalPlannerChartLabels;
   retirementTimestamp?: number;
 }) => {
   const hasCashFlow = labels.cashFlow !== undefined;
@@ -49,12 +49,12 @@ export const ForecastChartBody = ({
     <ComposedChart
       data={data}
       margin={{ bottom: 30 }}
-      desc={`Forecast chart: ${labels.median}, ${labels.band}`}
+      desc={`Projected balance chart: ${labels.median}, ${labels.band}`}
     >
       <Legend verticalAlign="bottom" />
       <XAxis {...getTimeAxisProps(data)} />
       <YAxis
-        {...getForecastYAxisProps(data, { includeCashFlow: hasCashFlow })}
+        {...getPlannerChartYAxisProps(data, { includeCashFlow: hasCashFlow })}
         width="auto"
         allowDataOverflow
       />
@@ -74,7 +74,7 @@ export const ForecastChartBody = ({
       {labels.cashFlow !== undefined && (
         <Line
           {...DEFAULT_LINE_PROPS}
-          dataKey={"cashFlow" satisfies ForecastChartDataSets}
+          dataKey={"cashFlow" satisfies WithdrawalPlannerChartDataSets}
           name={labels.cashFlow}
           stroke="var(--color-accent-hover)"
           strokeDasharray="2 4"
@@ -84,7 +84,7 @@ export const ForecastChartBody = ({
 
       <Line
         {...DEFAULT_LINE_PROPS}
-        dataKey={"median" satisfies ForecastChartDataSets}
+        dataKey={"median" satisfies WithdrawalPlannerChartDataSets}
         name={labels.median}
         stroke="var(--color-success)"
         strokeDasharray="8 4"

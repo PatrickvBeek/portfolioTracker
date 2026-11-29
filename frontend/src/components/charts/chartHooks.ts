@@ -1,14 +1,11 @@
 import {
   combinePortfolios,
-  GbmParameters,
   getFirstOrderTimeStamp,
-  getGeometricBrownianMotionParams,
   getHistoryPointMapper,
   getIsins,
   getRealTimeWeightedReturn,
   getTimeWeightedReturnHistory,
   History,
-  percentage2rel,
   rel2percentage,
 } from "pt-domain";
 import {
@@ -67,16 +64,4 @@ export const useRealTimeWeightedReturnHistory = (
       xMin ? getDefaultTimeAxis(xMin, range) : undefined
     ).map(getHistoryPointMapper(rel2percentage)),
   };
-};
-
-export const usePortfolioGeometricBrownianMotionParams = (
-  portfolioNames: string[],
-  range: ChartRange
-): GbmParameters | undefined => {
-  const twrHistory = useTimeWeightedReturnHistory(portfolioNames, range);
-  const data = twrHistory?.data || [];
-
-  return getGeometricBrownianMotionParams(
-    data.map(getHistoryPointMapper(percentage2rel))
-  );
 };

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { screen } from "@testing-library/react";
 import { customRender } from "../../testUtils/componentHelpers";
-import { getScenarioDetails } from "../charts/forecastScenario.logic";
-import { type WithdrawalPlannerParameters } from "./WithdrawalPlanner.logic";
+import {
+  getScenarioDetails,
+  type WithdrawalPlannerParameters,
+} from "./WithdrawalPlanner.logic";
 import { WithdrawalPlannerForm } from "./WithdrawalPlannerForm";
 
 const PLAN_START = new Date(2021, 0, 1).getTime();

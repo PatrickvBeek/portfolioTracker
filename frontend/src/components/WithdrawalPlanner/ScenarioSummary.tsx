@@ -1,4 +1,4 @@
-import type { ScenarioDetails } from "./forecastScenario.logic";
+import type { ScenarioDetails } from "./WithdrawalPlanner.logic";
 import { styles } from "./ScenarioSummary.styles";
 
 const formatPercent = (percent: number): string => `${percent.toFixed(1)}%`;
