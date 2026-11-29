@@ -3,11 +3,8 @@ import { ChevronDown, Info } from "lucide-react";
 import { FC, useCallback, useRef, useState } from "react";
 import { Input } from "../../../ui/Input";
 import { ToggleGroup, ToggleItem } from "../../../ui/ToggleGroup";
-import {
-  FORECAST_CONFIDENCE_LEVELS,
-  FORECAST_HORIZONS,
-  ForecastParameters,
-} from "./ForecastChart.logic";
+import { FORECAST_CONFIDENCE_LEVELS } from "../../forecastChartUtils";
+import { FORECAST_HORIZONS, ForecastParameters } from "./ForecastChart.logic";
 import { useForecastScenarioParams } from "../../forecastScenario.logic";
 import { ScenarioSummary } from "../../ScenarioSummary";
 import { styles } from "./ForecastParametersPanel.styles";

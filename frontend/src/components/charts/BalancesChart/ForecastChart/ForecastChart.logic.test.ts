@@ -9,8 +9,8 @@ import {
   mockNetwork,
 } from "../../../../testUtils/networkMock";
 
+import { FORECAST_CONFIDENCE_LEVELS } from "../../forecastChartUtils";
 import {
-  FORECAST_CONFIDENCE_LEVELS,
   FORECAST_HORIZONS,
   ForecastParameters,
   useForecastChartData,
