@@ -1,10 +1,13 @@
 import { Info } from "lucide-react";
 import { asLocaleEuro } from "../charts/chartUtils";
 import { ChartContainer } from "../charts/ChartContainer";
-import { ForecastChartBody } from "../charts/ForecastChartBody";
-import type { ForecastScenario } from "../charts/forecastScenario.logic";
 import {
-  WITHDRAWAL_CONFIDENCE_PERCENT,
+  ForecastChartBody,
+  type ForecastChartLabels,
+} from "../charts/ForecastChartBody";
+import type { ForecastScenario } from "../charts/forecastScenario.logic";
+import type { ForecastConfidenceLevel } from "../charts/forecastChartUtils";
+import {
   type WithdrawalPlannerResultData,
   type WithdrawalPlannerResultState,
   type WithdrawalResultSummary,
@@ -114,12 +117,6 @@ const buildBalanceCheckpoints = (
         },
       ];
 
-const CHART_LABELS = {
-  band: `${WITHDRAWAL_CONFIDENCE_PERCENT}% simulated range`,
-  median: "Market value (median, today's euros)",
-  cashFlow: "Net contributions (today's euros)",
-};
-
 const BalanceMetric = ({ label, value }: { label: string; value: string }) => (
   <div className="flex flex-col gap-1">
     <dt className={styles.metricLabel}>{label}</dt>
@@ -187,10 +184,18 @@ function WithdrawalSummary({
 function ResultContent({
   result,
   scenario,
+  confidenceLevel,
 }: {
   result: WithdrawalPlannerResultData;
   scenario: ForecastScenario;
+  confidenceLevel: ForecastConfidenceLevel;
 }) {
+  const chartLabels: ForecastChartLabels = {
+    band: `${confidenceLevel}% confidence interval`,
+    median: "Market value (median, today's euros)",
+    cashFlow: "Net contributions (today's euros)",
+  };
+
   return (
     <>
       <WithdrawalSummary
@@ -201,7 +206,7 @@ function ResultContent({
       {result.chartData.length > 0 && (
         <>
           <ChartContainer isLoading={false}>
-            <ForecastChartBody data={result.chartData} labels={CHART_LABELS} />
+            <ForecastChartBody data={result.chartData} labels={chartLabels} />
           </ChartContainer>
           {result.hasWithdrawalPhase && (
             <div className={styles.info}>
@@ -245,7 +250,11 @@ export function WithdrawalPlannerResult({
           )}
 
           {state.status === "ready" && (
-            <ResultContent result={state.result} scenario={state.scenario} />
+            <ResultContent
+              result={state.result}
+              scenario={state.scenario}
+              confidenceLevel={state.confidenceLevel}
+            />
           )}
         </div>
       </div>

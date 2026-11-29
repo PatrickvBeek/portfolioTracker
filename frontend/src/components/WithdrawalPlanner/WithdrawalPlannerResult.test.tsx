@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { customRender } from "../../testUtils/componentHelpers";
 import { getTestWithdrawalSummary } from "../../testUtils/withdrawalPlannerHelpers";
-import type { ForecastChartData } from "../charts/forecastChartUtils";
+import type {
+  ForecastChartData,
+  ForecastConfidenceLevel,
+} from "../charts/forecastChartUtils";
 import type { ForecastScenario } from "../charts/forecastScenario.logic";
 import type {
   WithdrawalPlannerResultState,
@@ -32,6 +35,7 @@ type RenderOptions = {
   summary?: WithdrawalResultSummary;
   scenario?: ForecastScenario;
   data?: ForecastChartData;
+  confidenceLevel?: ForecastConfidenceLevel;
 };
 
 const buildState = (
@@ -46,6 +50,7 @@ const buildState = (
   return {
     status,
     scenario: options.scenario ?? "market",
+    confidenceLevel: options.confidenceLevel ?? 90,
     result: {
       hasWithdrawalPhase: true,
       summary: options.summary ?? getTestWithdrawalSummary(),

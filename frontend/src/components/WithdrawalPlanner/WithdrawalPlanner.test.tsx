@@ -146,6 +146,29 @@ describe("WithdrawalPlanner", () => {
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
   });
 
+  it("applies a changed confidence level on the next calculation", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+    await user.click(getSimulateButton());
+
+    expect(await waitForResult()).toBeInTheDocument();
+    expect(screen.getByText("90% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
+
+    await user.click(screen.getByRole("radio", { name: "68%" }));
+
+    expect(screen.getByText("90% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
+
+    await user.click(getSimulateButton());
+
+    expect(await screen.findByText("68% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
+  });
+
   it("submits with Enter", async () => {
     const { user } = renderPlanner();
     await waitForSimulateEnabled();

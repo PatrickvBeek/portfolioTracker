@@ -9,6 +9,10 @@ import {
 } from "../charts/forecastScenario.logic";
 import { ScenarioSummary } from "../charts/ScenarioSummary";
 import {
+  FORECAST_CONFIDENCE_LEVELS,
+  type ForecastConfidenceLevel,
+} from "../charts/forecastChartUtils";
+import {
   MAX_MONTHLY_WITHDRAWAL,
   MAX_PLAN_YEARS,
   type WithdrawalPlannerParameters,
@@ -300,7 +304,7 @@ const PercentField = ({
   );
 };
 
-const ReturnAssumptionField = ({
+const ReturnAssumptionSelector = ({
   scenario,
   scenarioDetails,
   isPortfolioScenarioAvailable,
@@ -337,6 +341,30 @@ const ReturnAssumptionField = ({
     </div>
   );
 };
+
+const ConfidenceLevelSelector = ({
+  level,
+  onChange,
+}: {
+  level: ForecastConfidenceLevel;
+  onChange: (level: ForecastConfidenceLevel) => void;
+}) => (
+  <div className={styles.controlGroup}>
+    <span className={styles.label}>Confidence level</span>
+    <ToggleGroup aria-label="confidence level">
+      {Object.values(FORECAST_CONFIDENCE_LEVELS).map((confidenceLevel) => (
+        <ToggleItem
+          key={confidenceLevel}
+          value={confidenceLevel.toString()}
+          selected={level === confidenceLevel}
+          onSelect={() => onChange(confidenceLevel)}
+        >
+          {`${confidenceLevel}%`}
+        </ToggleItem>
+      ))}
+    </ToggleGroup>
+  </div>
+);
 
 const PlanSummary = ({
   planStart,
@@ -445,7 +473,7 @@ export function WithdrawalPlannerForm({
         <section className={styles.formGroup}>
           <Heading level="section">Assumptions</Heading>
           <div className={styles.controlsGrid}>
-            <ReturnAssumptionField
+            <ReturnAssumptionSelector
               scenario={parameters.scenario}
               scenarioDetails={scenarioDetails}
               isPortfolioScenarioAvailable={isPortfolioScenarioAvailable}
@@ -458,6 +486,10 @@ export function WithdrawalPlannerForm({
               onChange={(value) =>
                 onParameterChange("inflationRate", parseInflationPercent(value))
               }
+            />
+            <ConfidenceLevelSelector
+              level={parameters.confidenceLevel}
+              onChange={(level) => onParameterChange("confidenceLevel", level)}
             />
           </div>
           <p className={styles.helperText}>

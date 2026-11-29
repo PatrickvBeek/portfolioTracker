@@ -79,6 +79,9 @@ _Avoid_: GBM forecast, contribution forecast
 A two-phase extension of the Accumulation Forecast: an accumulation phase with recurring nominal contributions, followed by a decumulation phase with inflation-escalated real withdrawals and a ruin threshold. The degenerate case (no decumulation phase) coincides with an Accumulation Forecast.
 _Avoid_: GBM forecast, decumulation forecast, retirement forecast
 
+**Planner Confidence Level**:
+The probability, chosen from 50%, 68%, or 90%, that a simulated outcome falls inside the confidence interval of a Withdrawal Planner forecast.
+
 **Ruin**:
 The first month in a Withdrawal Forecast's decumulation phase where the pre-withdrawal balance is below the intended withdrawal. A path is ruined from that month onward; the balance is recorded as zero for all remaining months.
 _Avoid_: bankruptcy, failure, depletion
