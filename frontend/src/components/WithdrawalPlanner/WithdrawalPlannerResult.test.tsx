@@ -4,14 +4,12 @@ import { vi } from "vitest";
 import { customRender } from "../../testUtils/componentHelpers";
 import { getTestWithdrawalSummary } from "../../testUtils/withdrawalPlannerHelpers";
 import type {
-  ForecastChartData,
-  ForecastConfidenceLevel,
-} from "../charts/forecastChartUtils";
-import type { ForecastScenario } from "../charts/forecastScenario.logic";
-import type {
+  PlannerConfidenceLevel,
+  ReturnScenario,
   WithdrawalPlannerResultState,
   WithdrawalResultSummary,
 } from "./WithdrawalPlanner.logic";
+import type { WithdrawalPlannerChartData } from "./WithdrawalPlannerChart.logic";
 import { WithdrawalPlannerResult } from "./WithdrawalPlannerResult";
 
 vi.mock("../charts/ChartContainer", () => ({
@@ -20,11 +18,11 @@ vi.mock("../charts/ChartContainer", () => ({
   ),
 }));
 
-vi.mock("../charts/ForecastChartBody", () => ({
-  ForecastChartBody: () => <div data-testid="forecast-chart-body" />,
+vi.mock("./WithdrawalPlannerChart", () => ({
+  WithdrawalPlannerChart: () => <div data-testid="withdrawal-planner-chart" />,
 }));
 
-const chartData: ForecastChartData = [
+const chartData: WithdrawalPlannerChartData = [
   { timestamp: 0, median: 100, uncertaintyBand: [80, 120], cashFlow: 0 },
 ];
 
@@ -33,10 +31,10 @@ type ResultStatus = WithdrawalPlannerResultState["status"];
 type RenderOptions = {
   status?: ResultStatus;
   summary?: WithdrawalResultSummary;
-  scenario?: ForecastScenario;
-  data?: ForecastChartData;
+  scenario?: ReturnScenario;
+  data?: WithdrawalPlannerChartData;
   hasWithdrawalPhase?: boolean;
-  confidenceLevel?: ForecastConfidenceLevel;
+  confidenceLevel?: PlannerConfidenceLevel;
   inflationRate?: number;
 };
 
@@ -249,7 +247,7 @@ describe("WithdrawalPlannerResult", () => {
     renderSummary();
 
     expect(screen.getByTestId("chart-container")).toBeInTheDocument();
-    expect(screen.getByTestId("forecast-chart-body")).toBeInTheDocument();
+    expect(screen.getByTestId("withdrawal-planner-chart")).toBeInTheDocument();
     expect(
       screen.getByText(/^Based on 1[.,]000 simulations\.$/)
     ).toBeInTheDocument();

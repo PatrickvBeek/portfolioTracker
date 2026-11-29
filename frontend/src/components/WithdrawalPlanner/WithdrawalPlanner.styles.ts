@@ -1,4 +1,3 @@
-import { forecastPanelStyles } from "../charts/forecastPanel.styles";
 import { pageLayout } from "../ui/page-layout.styles";
 
 export const styles = {
@@ -31,12 +30,13 @@ export const styles = {
     "bg-accent-soft p-3 text-sm text-text-muted",
   infoIcon: "w-4 h-4 shrink-0 text-accent",
   emptyState: "text-center p-12",
-  controlsGrid: forecastPanelStyles.controlsGrid,
-  controlGroup: forecastPanelStyles.controlGroup,
-  label: forecastPanelStyles.label,
+  controlsGrid:
+    "grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 items-start max-md:grid-cols-1 max-md:gap-4",
+  controlGroup: "flex flex-col gap-2 min-w-0 overflow-hidden",
+  label: "font-medium text-accent text-xs",
   inputWidth: "w-[14ch]",
-  inputAdornment: forecastPanelStyles.inputAdornment,
-  adornmentText: forecastPanelStyles.adornmentText,
+  inputAdornment: "flex items-center gap-2",
+  adornmentText: "text-sm text-text-muted",
   helperText: "text-xs text-text-muted",
   formGroup:
     "flex flex-col gap-4 border-t border-border pt-6 mt-6 " +
