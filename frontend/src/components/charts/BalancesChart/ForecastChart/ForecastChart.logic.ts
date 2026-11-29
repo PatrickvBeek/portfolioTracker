@@ -13,6 +13,8 @@ import {
 import {
   FORECAST_SIMULATION_COUNT,
   ForecastChartData,
+  type ForecastConfidenceLevel,
+  levelToPercentiles,
   transformForecastToChartData,
 } from "../../forecastChartUtils";
 
@@ -26,14 +28,6 @@ export const FORECAST_HORIZONS = {
 } as const;
 type ForecastHorizon =
   (typeof FORECAST_HORIZONS)[keyof typeof FORECAST_HORIZONS];
-
-export const FORECAST_CONFIDENCE_LEVELS = {
-  "50": 50,
-  "68": 68,
-  "90": 90,
-} as const;
-type ForecastConfidenceLevel =
-  (typeof FORECAST_CONFIDENCE_LEVELS)[keyof typeof FORECAST_CONFIDENCE_LEVELS];
 
 export interface ForecastParameters {
   scenario: ForecastScenario;
@@ -84,13 +78,8 @@ export const useForecastChartData = (
       simulationCount: FORECAST_SIMULATION_COUNT,
     };
 
-    const confidencePercentiles: [number, number] = [
-      50 - params.confidenceLevel / 2,
-      50 + params.confidenceLevel / 2,
-    ];
-
     const forecastResult = runGeometricBrownianMotionForecast(forecastInput, {
-      confidencePercentiles,
+      confidencePercentiles: levelToPercentiles(params.confidenceLevel),
     });
 
     return transformForecastToChartData(

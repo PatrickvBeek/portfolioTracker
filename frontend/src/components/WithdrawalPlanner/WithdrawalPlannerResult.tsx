@@ -1,10 +1,20 @@
-import { Info } from "lucide-react";
+import * as Collapsible from "@radix-ui/react-collapsible";
+import { ChevronDown, Info } from "lucide-react";
 import { asLocaleEuro } from "../charts/chartUtils";
 import { ChartContainer } from "../charts/ChartContainer";
-import { ForecastChartBody } from "../charts/ForecastChartBody";
-import type { ForecastScenario } from "../charts/forecastScenario.logic";
 import {
-  WITHDRAWAL_CONFIDENCE_PERCENT,
+  ForecastChartBody,
+  type ForecastChartLabels,
+} from "../charts/ForecastChartBody";
+import {
+  SCENARIO_DISPLAY_NAMES,
+  type ForecastScenario,
+} from "../charts/forecastScenario.logic";
+import {
+  FORECAST_SIMULATION_COUNT,
+  type ForecastConfidenceLevel,
+} from "../charts/forecastChartUtils";
+import {
   type WithdrawalPlannerResultData,
   type WithdrawalPlannerResultState,
   type WithdrawalResultSummary,
@@ -109,16 +119,80 @@ const buildBalanceCheckpoints = (
       ]
     : [
         {
-          label: "Projected balance",
+          label: "Projected balance at plan end",
           value: formatEuroAmount(summary.atPlanEnd),
         },
       ];
 
-const CHART_LABELS = {
-  band: `${WITHDRAWAL_CONFIDENCE_PERCENT}% simulated range`,
-  median: "Market value (median, today's euros)",
-  cashFlow: "Net contributions (today's euros)",
+const buildAssumptionItems = ({
+  hasWithdrawalPhase,
+  scenario,
+  inflationRate,
+}: {
+  hasWithdrawalPhase: boolean;
+  scenario: ForecastScenario;
+  inflationRate: number;
+}): string[] => {
+  const inflationPercent = Number((inflationRate * 100).toFixed(2));
+  const items = [
+    "Returns follow geometric Brownian motion.",
+    `Return and volatility come from the selected scenario: ${SCENARIO_DISPLAY_NAMES[scenario]}.`,
+    `Each forecast uses ${FORECAST_SIMULATION_COUNT.toLocaleString()} simulations.`,
+  ];
+
+  if (hasWithdrawalPhase) {
+    items.push("The allocation stays constant in both phases.");
+  }
+
+  items.push("The projection ignores taxes, fees, and fund costs.");
+
+  if (hasWithdrawalPhase) {
+    items.push(
+      `Withdrawals rise by ${inflationPercent}% per year with inflation. All displayed balances are in today's money.`
+    );
+    items.push(
+      "Ruin occurs in the first withdrawal month where the balance before the withdrawal is below the intended withdrawal."
+    );
+  } else {
+    items.push("All displayed balances are in today's money.");
+  }
+
+  return items;
 };
+
+function AssumptionsBlock({
+  hasWithdrawalPhase,
+  scenario,
+  inflationRate,
+}: {
+  hasWithdrawalPhase: boolean;
+  scenario: ForecastScenario;
+  inflationRate: number;
+}) {
+  const items = buildAssumptionItems({
+    hasWithdrawalPhase,
+    scenario,
+    inflationRate,
+  });
+
+  return (
+    <Collapsible.Root className={styles.assumptions}>
+      <Collapsible.Trigger asChild>
+        <button type="button" className={styles.assumptionsTrigger}>
+          Assumptions and method
+          <ChevronDown className={styles.assumptionsIcon} aria-hidden={true} />
+        </button>
+      </Collapsible.Trigger>
+      <Collapsible.Content className={styles.assumptionsContent}>
+        <ul className={styles.assumptionsList}>
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </Collapsible.Content>
+    </Collapsible.Root>
+  );
+}
 
 const BalanceMetric = ({ label, value }: { label: string; value: string }) => (
   <div className="flex flex-col gap-1">
@@ -187,10 +261,20 @@ function WithdrawalSummary({
 function ResultContent({
   result,
   scenario,
+  confidenceLevel,
+  inflationRate,
 }: {
   result: WithdrawalPlannerResultData;
   scenario: ForecastScenario;
+  confidenceLevel: ForecastConfidenceLevel;
+  inflationRate: number;
 }) {
+  const chartLabels: ForecastChartLabels = {
+    band: `${confidenceLevel}% confidence interval`,
+    median: "Median balance",
+    cashFlow: "Net contributions (today's euros)",
+  };
+
   return (
     <>
       <WithdrawalSummary
@@ -200,8 +284,19 @@ function ResultContent({
       />
       {result.chartData.length > 0 && (
         <>
+          <div className="flex flex-col gap-1">
+            <h3 className={styles.chartTitle}>Projected balance</h3>
+            <p className={styles.chartSubtitle}>
+              Median and {confidenceLevel}% confidence interval, in today's
+              money.
+            </p>
+          </div>
           <ChartContainer isLoading={false}>
-            <ForecastChartBody data={result.chartData} labels={CHART_LABELS} />
+            <ForecastChartBody
+              data={result.chartData}
+              labels={chartLabels}
+              retirementTimestamp={result.retirementTimestamp}
+            />
           </ChartContainer>
           {result.hasWithdrawalPhase && (
             <div className={styles.info}>
@@ -215,6 +310,11 @@ function ResultContent({
           )}
         </>
       )}
+      <AssumptionsBlock
+        hasWithdrawalPhase={result.hasWithdrawalPhase}
+        scenario={scenario}
+        inflationRate={inflationRate}
+      />
     </>
   );
 }
@@ -245,7 +345,12 @@ export function WithdrawalPlannerResult({
           )}
 
           {state.status === "ready" && (
-            <ResultContent result={state.result} scenario={state.scenario} />
+            <ResultContent
+              result={state.result}
+              scenario={state.scenario}
+              confidenceLevel={state.confidenceLevel}
+              inflationRate={state.inflationRate}
+            />
           )}
         </div>
       </div>

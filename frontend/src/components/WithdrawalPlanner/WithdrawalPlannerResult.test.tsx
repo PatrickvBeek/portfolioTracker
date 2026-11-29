@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { vi } from "vitest";
 import { customRender } from "../../testUtils/componentHelpers";
 import { getTestWithdrawalSummary } from "../../testUtils/withdrawalPlannerHelpers";
-import type { ForecastChartData } from "../charts/forecastChartUtils";
+import type {
+  ForecastChartData,
+  ForecastConfidenceLevel,
+} from "../charts/forecastChartUtils";
 import type { ForecastScenario } from "../charts/forecastScenario.logic";
 import type {
   WithdrawalPlannerResultState,
@@ -32,6 +35,9 @@ type RenderOptions = {
   summary?: WithdrawalResultSummary;
   scenario?: ForecastScenario;
   data?: ForecastChartData;
+  hasWithdrawalPhase?: boolean;
+  confidenceLevel?: ForecastConfidenceLevel;
+  inflationRate?: number;
 };
 
 const buildState = (
@@ -46,8 +52,10 @@ const buildState = (
   return {
     status,
     scenario: options.scenario ?? "market",
+    confidenceLevel: options.confidenceLevel ?? 90,
+    inflationRate: options.inflationRate ?? 0.02,
     result: {
-      hasWithdrawalPhase: true,
+      hasWithdrawalPhase: options.hasWithdrawalPhase ?? true,
       summary: options.summary ?? getTestWithdrawalSummary(),
       chartData: options.data ?? chartData,
     },
@@ -255,6 +263,67 @@ describe("WithdrawalPlannerResult", () => {
 
     expect(
       screen.getByText("Based on portfolio return assumptions.")
+    ).toBeInTheDocument();
+  });
+
+  it("lists the method assumptions for a plan with withdrawals", async () => {
+    const { user } = renderResult({ inflationRate: 0.02 });
+
+    await user.click(
+      screen.getByRole("button", { name: "Assumptions and method" })
+    );
+
+    expect(
+      screen.getByText("Returns follow geometric Brownian motion.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Return and volatility come from the selected scenario: Market (S&P 500)."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Each forecast uses 1[.,]000 simulations\.$/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The allocation stays constant in both phases.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The projection ignores taxes, fees, and fund costs.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Withdrawals rise by 2% per year with inflation. All displayed balances are in today's money."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ruin occurs in the first withdrawal month where the balance before the withdrawal is below the intended withdrawal."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("lists only the applicable assumptions for an accumulation-only plan", async () => {
+    const { user } = renderResult({
+      hasWithdrawalPhase: false,
+      scenario: "portfolio",
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Assumptions and method" })
+    );
+
+    expect(
+      screen.getByText(
+        "Return and volatility come from the selected scenario: Your Portfolio."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("The allocation stays constant in both phases.")
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Withdrawals rise/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ruin occurs/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText("All displayed balances are in today's money.")
     ).toBeInTheDocument();
   });
 

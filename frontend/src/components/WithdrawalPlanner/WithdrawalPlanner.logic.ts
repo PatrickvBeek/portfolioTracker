@@ -8,6 +8,7 @@ import {
   runWithdrawalForecast,
 } from "pt-domain";
 import { useState } from "react";
+import { addMonths } from "../../utility/dates";
 import { useGetPortfoliosByNames } from "../../userDataContext";
 import {
   useCashFlow,
@@ -17,8 +18,10 @@ import {
 import {
   FORECAST_SIMULATION_COUNT,
   ForecastChartData,
+  type ForecastConfidenceLevel,
   buildForecastChartData,
   deriveMonthlyContribution,
+  levelToPercentiles,
 } from "../charts/forecastChartUtils";
 import {
   ForecastScenario,
@@ -29,11 +32,6 @@ import {
 
 export const MAX_PLAN_YEARS = 60;
 export const MAX_MONTHLY_WITHDRAWAL = 10_000;
-export const WITHDRAWAL_CONFIDENCE_PERCENT = 90;
-const WITHDRAWAL_CONFIDENCE_PERCENTILES: [number, number] = [
-  50 - WITHDRAWAL_CONFIDENCE_PERCENT / 2,
-  50 + WITHDRAWAL_CONFIDENCE_PERCENT / 2,
-];
 
 export interface WithdrawalPlannerParameters {
   scenario: ForecastScenario;
@@ -42,6 +40,7 @@ export interface WithdrawalPlannerParameters {
   monthlyContribution: number | null;
   monthlyWithdrawal: number | null;
   inflationRate: number;
+  confidenceLevel: ForecastConfidenceLevel;
 }
 
 export interface WithdrawalResultSummary {
@@ -53,6 +52,7 @@ export interface WithdrawalResultSummary {
 
 export interface WithdrawalPlannerResultData {
   hasWithdrawalPhase: boolean;
+  retirementTimestamp?: number;
   summary: WithdrawalResultSummary;
   chartData: ForecastChartData;
 }
@@ -60,6 +60,8 @@ export interface WithdrawalPlannerResultData {
 interface SubmittedWithdrawalPlan {
   status: "ready";
   scenario: ForecastScenario;
+  confidenceLevel: ForecastConfidenceLevel;
+  inflationRate: number;
   result: WithdrawalPlannerResultData;
 }
 
@@ -166,8 +168,15 @@ const buildResult = (
       ? startingValue
       : median[forecastInput.accumulationMonths - 1];
 
+  const hasWithdrawalPhase = forecastInput.decumulationMonths > 0;
+  const retirementTimestamp =
+    forecastInput.accumulationMonths > 0 && hasWithdrawalPhase
+      ? addMonths(planStart, forecastInput.accumulationMonths).getTime()
+      : undefined;
+
   return {
-    hasWithdrawalPhase: forecastInput.decumulationMonths > 0,
+    hasWithdrawalPhase,
+    retirementTimestamp,
     summary: {
       ruinedCount: forecast.ruinedCount,
       simulationCount: forecastInput.simulationCount,
@@ -192,7 +201,7 @@ const computeResult = (
     derivedContribution
   );
   const forecast = runWithdrawalForecast(forecastInput, {
-    confidencePercentiles: WITHDRAWAL_CONFIDENCE_PERCENTILES,
+    confidencePercentiles: levelToPercentiles(parameters.confidenceLevel),
   });
 
   return buildResult(
@@ -260,6 +269,8 @@ export const useWithdrawalPlanner = (
     setSubmitted({
       status: "ready",
       scenario: parameters.scenario,
+      confidenceLevel: parameters.confidenceLevel,
+      inflationRate: parameters.inflationRate,
       result: computeResult(
         parameters,
         readiness,

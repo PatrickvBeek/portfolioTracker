@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { getTestOrdersGroupedByAsset, getTestPortfolio } from "pt-domain";
 import type { ReactNode } from "react";
 import { ResponsiveContainer } from "recharts";
@@ -109,7 +109,15 @@ describe("WithdrawalPlanner", () => {
     await user.type(screen.getByLabelText("Years in retirement"), "0");
     await user.click(getSimulateButton());
 
-    expect(await screen.findByText("Projected balance")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Projected balance at plan end")
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("chart-container")).queryByText("Retirement")
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("At retirement")).not.toBeInTheDocument();
     expect(screen.queryByText("At plan end")).not.toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
@@ -127,7 +135,12 @@ describe("WithdrawalPlanner", () => {
     await user.clear(screen.getByLabelText("Years in retirement"));
     await user.type(screen.getByLabelText("Years in retirement"), "20");
 
-    expect(screen.getByText("Projected balance")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Projected balance at plan end")
+    ).toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
   });
 
@@ -144,6 +157,65 @@ describe("WithdrawalPlanner", () => {
     expect(getSimulateButton()).toBeDisabled();
     expect(screen.queryByText("Projected balance")).not.toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+  });
+
+  it("applies a changed confidence level on the next calculation", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+    await user.click(getSimulateButton());
+
+    expect(await waitForResult()).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Median and 90% confidence interval, in today's money.")
+    ).toBeInTheDocument();
+    expect(screen.getByText("90% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
+
+    await user.click(screen.getByRole("radio", { name: "68%" }));
+
+    expect(
+      screen.getByText("Median and 90% confidence interval, in today's money.")
+    ).toBeInTheDocument();
+
+    await user.click(getSimulateButton());
+
+    expect(
+      await screen.findByText(
+        "Median and 68% confidence interval, in today's money."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("68% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
+  });
+
+  it("marks retirement at the phase boundary", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+    await user.click(getSimulateButton());
+
+    expect(await waitForResult()).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("chart-container")).getByText("Retirement")
+    ).toBeInTheDocument();
+  });
+
+  it("hides the retirement marker when the accumulation phase is zero", async () => {
+    const { user } = renderPlanner();
+    await waitForSimulateEnabled();
+
+    await user.clear(screen.getByLabelText("Years until retirement"));
+    await user.type(screen.getByLabelText("Years until retirement"), "0");
+    await user.click(getSimulateButton());
+
+    expect(await waitForResult()).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("chart-container")).queryByText("Retirement")
+    ).not.toBeInTheDocument();
   });
 
   it("submits with Enter", async () => {

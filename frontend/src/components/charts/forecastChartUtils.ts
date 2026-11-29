@@ -11,6 +11,19 @@ export type ForecastChartData = ChartDataPoint<ForecastChartDataSets>[];
 
 export const FORECAST_SIMULATION_COUNT = 1000;
 
+export const FORECAST_CONFIDENCE_LEVELS = {
+  "50": 50,
+  "68": 68,
+  "90": 90,
+} as const;
+
+export type ForecastConfidenceLevel =
+  (typeof FORECAST_CONFIDENCE_LEVELS)[keyof typeof FORECAST_CONFIDENCE_LEVELS];
+
+export const levelToPercentiles = (
+  level: ForecastConfidenceLevel
+): [number, number] => [50 - level / 2, 50 + level / 2];
+
 const CONTRIBUTION_ROUNDING_STEP = 50;
 const AXIS_HEADROOM = 0.1;
 const AXIS_TICK_COUNT = 5;

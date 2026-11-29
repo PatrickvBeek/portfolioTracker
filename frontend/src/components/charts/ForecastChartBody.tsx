@@ -5,6 +5,7 @@ import {
   ComposedChart,
   Legend,
   Line,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -36,9 +37,11 @@ export interface ForecastChartLabels {
 export const ForecastChartBody = ({
   data,
   labels,
+  retirementTimestamp,
 }: {
   data: ForecastChartData;
   labels: ForecastChartLabels;
+  retirementTimestamp?: number;
 }) => {
   const hasCashFlow = labels.cashFlow !== undefined;
 
@@ -88,6 +91,20 @@ export const ForecastChartBody = ({
         strokeWidth={2}
         type={"linear"}
       />
+
+      {retirementTimestamp !== undefined && (
+        <ReferenceLine
+          x={retirementTimestamp}
+          stroke="var(--color-text-muted)"
+          strokeDasharray="4 4"
+          label={{
+            value: "Retirement",
+            position: "insideTopRight",
+            fill: "var(--color-text-muted)",
+            fontSize: 12,
+          }}
+        />
+      )}
 
       <Tooltip
         contentStyle={TOOLTIP_STYLE}

@@ -52,6 +52,7 @@ const baseParameters: WithdrawalPlannerParameters = {
   monthlyContribution: null,
   monthlyWithdrawal: null,
   inflationRate: 0,
+  confidenceLevel: 90,
 };
 
 const renderPlanner = (parameters: WithdrawalPlannerParameters) =>

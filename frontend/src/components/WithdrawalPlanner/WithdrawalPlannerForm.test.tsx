@@ -16,6 +16,7 @@ const defaultParameters: WithdrawalPlannerParameters = {
   monthlyContribution: null,
   monthlyWithdrawal: null,
   inflationRate: 0.02,
+  confidenceLevel: 90,
 };
 
 const TestForm = ({
