@@ -9,6 +9,13 @@ export const styles = {
   headlineMuted: "text-sm text-text-muted",
   chartTitle: "text-lg font-semibold text-text",
   chartSubtitle: "text-sm text-text-muted",
+  assumptions: "border-t border-border pt-4",
+  assumptionsTrigger:
+    "flex w-full cursor-pointer items-center justify-between gap-2 text-sm " +
+    "font-medium text-text",
+  assumptionsIcon: "h-4 w-4 text-text-muted",
+  assumptionsContent: "pt-2",
+  assumptionsList: "flex list-disc flex-col gap-1 pl-5 text-sm text-text-muted",
   errorText: "text-sm text-danger",
   meter: "flex h-3 w-full overflow-hidden rounded-full bg-bg-elevated",
   meterSuccess: "h-full bg-success",

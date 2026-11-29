@@ -19,6 +19,11 @@ const FORECAST_SCENARIOS = {
   },
 } as const;
 
+export const SCENARIO_DISPLAY_NAMES: Record<ForecastScenario, string> = {
+  market: FORECAST_SCENARIOS.market.name,
+  portfolio: "Your Portfolio",
+};
+
 export interface ScenarioDetails {
   params: GbmParameters;
   displayInfo: {
@@ -55,7 +60,7 @@ export const getScenarioDetails = (
     const marketScenario = FORECAST_SCENARIOS.market;
     return describeScenario(
       marketScenario.params,
-      marketScenario.name,
+      SCENARIO_DISPLAY_NAMES.market,
       marketScenario.description
     );
   }
@@ -63,7 +68,7 @@ export const getScenarioDetails = (
   if (portfolioGbmParams) {
     return describeScenario(
       portfolioGbmParams,
-      "Your Portfolio",
+      SCENARIO_DISPLAY_NAMES.portfolio,
       "Based on your portfolio's historical performance"
     );
   }

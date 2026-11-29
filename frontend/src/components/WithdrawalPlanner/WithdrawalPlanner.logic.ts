@@ -61,6 +61,7 @@ interface SubmittedWithdrawalPlan {
   status: "ready";
   scenario: ForecastScenario;
   confidenceLevel: ForecastConfidenceLevel;
+  inflationRate: number;
   result: WithdrawalPlannerResultData;
 }
 
@@ -269,6 +270,7 @@ export const useWithdrawalPlanner = (
       status: "ready",
       scenario: parameters.scenario,
       confidenceLevel: parameters.confidenceLevel,
+      inflationRate: parameters.inflationRate,
       result: computeResult(
         parameters,
         readiness,
