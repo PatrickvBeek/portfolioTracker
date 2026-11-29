@@ -112,7 +112,7 @@ const buildBalanceCheckpoints = (
       ]
     : [
         {
-          label: "Projected balance",
+          label: "Projected balance at plan end",
           value: formatEuroAmount(summary.atPlanEnd),
         },
       ];
@@ -192,7 +192,7 @@ function ResultContent({
 }) {
   const chartLabels: ForecastChartLabels = {
     band: `${confidenceLevel}% confidence interval`,
-    median: "Market value (median, today's euros)",
+    median: "Median balance",
     cashFlow: "Net contributions (today's euros)",
   };
 
@@ -205,6 +205,13 @@ function ResultContent({
       />
       {result.chartData.length > 0 && (
         <>
+          <div className="flex flex-col gap-1">
+            <h3 className={styles.chartTitle}>Projected balance</h3>
+            <p className={styles.chartSubtitle}>
+              Median and {confidenceLevel}% confidence interval, in today's
+              money.
+            </p>
+          </div>
           <ChartContainer isLoading={false}>
             <ForecastChartBody data={result.chartData} labels={chartLabels} />
           </ChartContainer>

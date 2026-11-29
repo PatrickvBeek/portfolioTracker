@@ -109,7 +109,12 @@ describe("WithdrawalPlanner", () => {
     await user.type(screen.getByLabelText("Years in retirement"), "0");
     await user.click(getSimulateButton());
 
-    expect(await screen.findByText("Projected balance")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Projected balance at plan end")
+    ).toBeInTheDocument();
     expect(screen.queryByText("At retirement")).not.toBeInTheDocument();
     expect(screen.queryByText("At plan end")).not.toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
@@ -127,7 +132,12 @@ describe("WithdrawalPlanner", () => {
     await user.clear(screen.getByLabelText("Years in retirement"));
     await user.type(screen.getByLabelText("Years in retirement"), "20");
 
-    expect(screen.getByText("Projected balance")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Projected balance at plan end")
+    ).toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
   });
 
@@ -152,19 +162,30 @@ describe("WithdrawalPlanner", () => {
     await user.click(getSimulateButton());
 
     expect(await waitForResult()).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Projected balance" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Median and 90% confidence interval, in today's money.")
+    ).toBeInTheDocument();
     expect(screen.getByText("90% confidence interval")).toHaveClass(
       "recharts-legend-item-text"
     );
 
     await user.click(screen.getByRole("radio", { name: "68%" }));
 
-    expect(screen.getByText("90% confidence interval")).toHaveClass(
-      "recharts-legend-item-text"
-    );
+    expect(
+      screen.getByText("Median and 90% confidence interval, in today's money.")
+    ).toBeInTheDocument();
 
     await user.click(getSimulateButton());
 
-    expect(await screen.findByText("68% confidence interval")).toHaveClass(
+    expect(
+      await screen.findByText(
+        "Median and 68% confidence interval, in today's money."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("68% confidence interval")).toHaveClass(
       "recharts-legend-item-text"
     );
   });

@@ -7,6 +7,8 @@ export const styles = {
   sectionBody: pageLayout.sectionBody,
   headline: "text-2xl font-semibold text-text tabular-nums",
   headlineMuted: "text-sm text-text-muted",
+  chartTitle: "text-lg font-semibold text-text",
+  chartSubtitle: "text-sm text-text-muted",
   errorText: "text-sm text-danger",
   meter: "flex h-3 w-full overflow-hidden rounded-full bg-bg-elevated",
   meterSuccess: "h-full bg-success",
