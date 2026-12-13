@@ -3,22 +3,18 @@ import { ChevronDown, Info } from "lucide-react";
 import { asLocaleEuro } from "../charts/chartUtils";
 import { ChartContainer } from "../charts/ChartContainer";
 import {
-  ForecastChartBody,
-  type ForecastChartLabels,
-} from "../charts/ForecastChartBody";
-import {
   SCENARIO_DISPLAY_NAMES,
-  type ForecastScenario,
-} from "../charts/forecastScenario.logic";
-import {
-  FORECAST_SIMULATION_COUNT,
-  type ForecastConfidenceLevel,
-} from "../charts/forecastChartUtils";
-import {
+  SIMULATION_COUNT,
+  type PlannerConfidenceLevel,
+  type ReturnScenario,
   type WithdrawalPlannerResultData,
   type WithdrawalPlannerResultState,
   type WithdrawalResultSummary,
 } from "./WithdrawalPlanner.logic";
+import {
+  WithdrawalPlannerChart,
+  type WithdrawalPlannerChartLabels,
+} from "./WithdrawalPlannerChart";
 import { styles } from "./WithdrawalPlanner.styles";
 
 type WithdrawalPlannerResultProps = {
@@ -27,7 +23,7 @@ type WithdrawalPlannerResultProps = {
 
 type WithdrawalSummaryProps = {
   summary: WithdrawalResultSummary;
-  scenario: ForecastScenario;
+  scenario: ReturnScenario;
   hasWithdrawalPhase: boolean;
 };
 
@@ -99,7 +95,7 @@ const buildSuccessView = (summary: WithdrawalResultSummary): SuccessView => {
 
 const buildSimulationNotes = (
   summary: WithdrawalResultSummary,
-  scenario: ForecastScenario
+  scenario: ReturnScenario
 ): SimulationNotes => ({
   simulationNote: `Based on ${summary.simulationCount.toLocaleString()} simulations.`,
   assumptionNote: `Based on ${scenario} return assumptions.`,
@@ -130,14 +126,14 @@ const buildAssumptionItems = ({
   inflationRate,
 }: {
   hasWithdrawalPhase: boolean;
-  scenario: ForecastScenario;
+  scenario: ReturnScenario;
   inflationRate: number;
 }): string[] => {
   const inflationPercent = Number((inflationRate * 100).toFixed(2));
   const items = [
     "Returns follow geometric Brownian motion.",
     `Return and volatility come from the selected scenario: ${SCENARIO_DISPLAY_NAMES[scenario]}.`,
-    `Each forecast uses ${FORECAST_SIMULATION_COUNT.toLocaleString()} simulations.`,
+    `Each forecast uses ${SIMULATION_COUNT.toLocaleString()} simulations.`,
   ];
 
   if (hasWithdrawalPhase) {
@@ -166,7 +162,7 @@ function AssumptionsBlock({
   inflationRate,
 }: {
   hasWithdrawalPhase: boolean;
-  scenario: ForecastScenario;
+  scenario: ReturnScenario;
   inflationRate: number;
 }) {
   const items = buildAssumptionItems({
@@ -265,11 +261,11 @@ function ResultContent({
   inflationRate,
 }: {
   result: WithdrawalPlannerResultData;
-  scenario: ForecastScenario;
-  confidenceLevel: ForecastConfidenceLevel;
+  scenario: ReturnScenario;
+  confidenceLevel: PlannerConfidenceLevel;
   inflationRate: number;
 }) {
-  const chartLabels: ForecastChartLabels = {
+  const chartLabels: WithdrawalPlannerChartLabels = {
     band: `${confidenceLevel}% confidence interval`,
     median: "Median balance",
     cashFlow: "Net contributions (today's euros)",
@@ -292,7 +288,7 @@ function ResultContent({
             </p>
           </div>
           <ChartContainer isLoading={false}>
-            <ForecastChartBody
+            <WithdrawalPlannerChart
               data={result.chartData}
               labels={chartLabels}
               retirementTimestamp={result.retirementTimestamp}

@@ -3,21 +3,17 @@ import { Button } from "../ui/Button";
 import { Heading } from "../ui/Heading";
 import { Input } from "../ui/Input";
 import { ToggleGroup, ToggleItem } from "../ui/ToggleGroup";
-import {
-  ForecastScenario,
-  ScenarioDetails,
-} from "../charts/forecastScenario.logic";
-import { ScenarioSummary } from "../charts/ScenarioSummary";
-import {
-  FORECAST_CONFIDENCE_LEVELS,
-  type ForecastConfidenceLevel,
-} from "../charts/forecastChartUtils";
+import { addMonths } from "../../utility/dates";
+import { ScenarioSummary } from "./ScenarioSummary";
 import {
   MAX_MONTHLY_WITHDRAWAL,
   MAX_PLAN_YEARS,
+  PLANNER_CONFIDENCE_LEVELS,
+  type PlannerConfidenceLevel,
+  type ReturnScenario,
+  type ScenarioDetails,
   type WithdrawalPlannerParameters,
 } from "./WithdrawalPlanner.logic";
-import { addMonths } from "../../utility/dates";
 import { styles } from "./WithdrawalPlanner.styles";
 
 const INFLATION_MAX_PERCENT = 20;
@@ -310,10 +306,10 @@ const ReturnAssumptionSelector = ({
   isPortfolioScenarioAvailable,
   onScenarioChange,
 }: {
-  scenario: ForecastScenario;
+  scenario: ReturnScenario;
   scenarioDetails: ScenarioDetails | undefined;
   isPortfolioScenarioAvailable: boolean;
-  onScenarioChange: (scenario: ForecastScenario) => void;
+  onScenarioChange: (scenario: ReturnScenario) => void;
 }) => {
   return (
     <div className={styles.controlGroup}>
@@ -346,13 +342,13 @@ const ConfidenceLevelSelector = ({
   level,
   onChange,
 }: {
-  level: ForecastConfidenceLevel;
-  onChange: (level: ForecastConfidenceLevel) => void;
+  level: PlannerConfidenceLevel;
+  onChange: (level: PlannerConfidenceLevel) => void;
 }) => (
   <div className={styles.controlGroup}>
     <span className={styles.label}>Confidence level</span>
     <ToggleGroup aria-label="confidence level">
-      {Object.values(FORECAST_CONFIDENCE_LEVELS).map((confidenceLevel) => (
+      {Object.values(PLANNER_CONFIDENCE_LEVELS).map((confidenceLevel) => (
         <ToggleItem
           key={confidenceLevel}
           value={confidenceLevel.toString()}

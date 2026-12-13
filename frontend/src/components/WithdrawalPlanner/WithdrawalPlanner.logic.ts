@@ -3,44 +3,61 @@ import {
   Portfolio,
   WithdrawalForecastInput,
   WithdrawalForecastResult,
+  annualizeGbmParameters,
   applyInflationDiscount,
+  getGeometricBrownianMotionParams,
+  getHistoryPointMapper,
   getTotalCashFlowAt,
+  percentage2rel,
   runWithdrawalForecast,
 } from "pt-domain";
 import { useState } from "react";
 import { addMonths } from "../../utility/dates";
 import { useGetPortfoliosByNames } from "../../userDataContext";
+import { useTimeWeightedReturnHistory } from "../charts/chartHooks";
 import {
   useCashFlow,
   useMarketValue,
   usePortfolioAge,
 } from "../Portfolios/PortfolioSummary/PortfolioSummary.logic";
 import {
-  FORECAST_SIMULATION_COUNT,
-  ForecastChartData,
-  type ForecastConfidenceLevel,
-  buildForecastChartData,
-  deriveMonthlyContribution,
-  levelToPercentiles,
-} from "../charts/forecastChartUtils";
-import {
-  ForecastScenario,
-  ScenarioDetails,
-  getScenarioDetails,
-  usePortfolioScenarioParams,
-} from "../charts/forecastScenario.logic";
+  WithdrawalPlannerChartData,
+  buildPlannerChartData,
+} from "./WithdrawalPlannerChart.logic";
 
 export const MAX_PLAN_YEARS = 60;
 export const MAX_MONTHLY_WITHDRAWAL = 10_000;
+export const SIMULATION_COUNT = 1000;
+
+export const PLANNER_CONFIDENCE_LEVELS = {
+  "50": 50,
+  "68": 68,
+  "90": 90,
+} as const;
+
+export type PlannerConfidenceLevel =
+  (typeof PLANNER_CONFIDENCE_LEVELS)[keyof typeof PLANNER_CONFIDENCE_LEVELS];
+
+export type ReturnScenario = "market" | "portfolio";
+
+export interface ScenarioDetails {
+  params: GbmParameters;
+  displayInfo: {
+    name: string;
+    description: string;
+    annualReturnPercent: number;
+    annualVolatilityPercent: number;
+  };
+}
 
 export interface WithdrawalPlannerParameters {
-  scenario: ForecastScenario;
+  scenario: ReturnScenario;
   accumulationYears: number;
   decumulationYears: number;
   monthlyContribution: number | null;
   monthlyWithdrawal: number | null;
   inflationRate: number;
-  confidenceLevel: ForecastConfidenceLevel;
+  confidenceLevel: PlannerConfidenceLevel;
 }
 
 export interface WithdrawalResultSummary {
@@ -54,13 +71,13 @@ export interface WithdrawalPlannerResultData {
   hasWithdrawalPhase: boolean;
   retirementTimestamp?: number;
   summary: WithdrawalResultSummary;
-  chartData: ForecastChartData;
+  chartData: WithdrawalPlannerChartData;
 }
 
 interface SubmittedWithdrawalPlan {
   status: "ready";
-  scenario: ForecastScenario;
-  confidenceLevel: ForecastConfidenceLevel;
+  scenario: ReturnScenario;
+  confidenceLevel: PlannerConfidenceLevel;
   inflationRate: number;
   result: WithdrawalPlannerResultData;
 }
@@ -86,6 +103,81 @@ type PlanReadiness =
   | { status: "error" }
   | { status: "unavailable" }
   | { status: "ready"; startingValue: number; gbm: GbmParameters };
+
+const MU_MARKET = 0.00721;
+const SIGMA_MARKET = 0.044;
+const CONTRIBUTION_ROUNDING_STEP = 50;
+
+const MARKET_SCENARIO = {
+  params: { mu: MU_MARKET, sigma: SIGMA_MARKET },
+  name: "Market (S&P 500)",
+  description: "Based on historical S&P 500 performance since 1985",
+} as const;
+
+export const SCENARIO_DISPLAY_NAMES: Record<ReturnScenario, string> = {
+  market: MARKET_SCENARIO.name,
+  portfolio: "Your Portfolio",
+};
+
+const describeScenario = (
+  params: GbmParameters,
+  name: string,
+  description: string
+): ScenarioDetails => ({
+  params,
+  displayInfo: {
+    name,
+    description,
+    ...annualizeGbmParameters(params),
+  },
+});
+
+export const getScenarioDetails = (
+  scenario: ReturnScenario,
+  portfolioGbmParams: GbmParameters | undefined
+): ScenarioDetails | undefined => {
+  if (scenario === "market") {
+    return describeScenario(
+      MARKET_SCENARIO.params,
+      SCENARIO_DISPLAY_NAMES.market,
+      MARKET_SCENARIO.description
+    );
+  }
+
+  if (portfolioGbmParams) {
+    return describeScenario(
+      portfolioGbmParams,
+      SCENARIO_DISPLAY_NAMES.portfolio,
+      "Based on your portfolio's historical performance"
+    );
+  }
+
+  return undefined;
+};
+
+const levelToPercentiles = (
+  level: PlannerConfidenceLevel
+): [number, number] => [50 - level / 2, 50 + level / 2];
+
+export const deriveMonthlyContribution = (
+  cashFlow: number,
+  portfolioAgeYears: number
+): number | undefined => {
+  if (
+    !Number.isFinite(cashFlow) ||
+    !Number.isFinite(portfolioAgeYears) ||
+    portfolioAgeYears <= 0
+  ) {
+    return undefined;
+  }
+
+  const monthlyAverage = cashFlow / portfolioAgeYears / 12;
+  return Math.max(
+    0,
+    CONTRIBUTION_ROUNDING_STEP *
+      Math.round(monthlyAverage / CONTRIBUTION_ROUNDING_STEP)
+  );
+};
 
 const toMonths = (years: number): number => Math.round(years * 12);
 
@@ -142,7 +234,7 @@ const buildForecastInput = (
   mu: gbm.mu,
   sigma: gbm.sigma,
   startingValue,
-  simulationCount: FORECAST_SIMULATION_COUNT,
+  simulationCount: SIMULATION_COUNT,
   accumulationMonths: toMonths(parameters.accumulationYears),
   decumulationMonths: toMonths(parameters.decumulationYears),
   monthlyContribution:
@@ -183,7 +275,7 @@ const buildResult = (
       atRetirement,
       atPlanEnd: median[median.length - 1],
     },
-    chartData: buildForecastChartData(discounted, planStart, startingCashFlow),
+    chartData: buildPlannerChartData(discounted, planStart, startingCashFlow),
   };
 };
 
@@ -239,7 +331,10 @@ export const useWithdrawalPlanner = (
   const cashFlow = useCashFlow(portfolioNames);
   const portfolioAge = usePortfolioAge(portfolioNames);
   const derivedContribution = deriveMonthlyContribution(cashFlow, portfolioAge);
-  const portfolioScenarioParams = usePortfolioScenarioParams(portfolioNames);
+  const twrHistory = useTimeWeightedReturnHistory(portfolioNames, "Max");
+  const portfolioScenarioParams = getGeometricBrownianMotionParams(
+    (twrHistory?.data ?? []).map(getHistoryPointMapper(percentage2rel))
+  );
   const scenarioDetails = getScenarioDetails(
     parameters.scenario,
     portfolioScenarioParams

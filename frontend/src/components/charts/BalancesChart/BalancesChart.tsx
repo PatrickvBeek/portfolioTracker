@@ -5,19 +5,20 @@ import { ChartRange } from "../chartRange.types";
 import { ChartRangeSelector } from "../ChartRangeSelector";
 import { Heading } from "../../ui/Heading";
 import { styles } from "./BalancesChart.styles";
-import { ForecastChart } from "./ForecastChart/ForecastChart";
 import { ProfitChart } from "./ProfitChart/ProfitChart";
-import { ViewMode } from "./shared/balancesChart.types";
 import { TotalValueChart } from "./TotalValueChart/TotalValueChart";
 
-const SubChartComponents: Record<
-  ViewMode,
-  FC<{ portfolioNames: string[]; range: ChartRange }>
-> = {
+type SubChart = FC<{ portfolioNames: string[]; range: ChartRange }>;
+
+const SubChartComponents = {
   total: TotalValueChart,
   profitLoss: ProfitChart,
-  forecast: ForecastChart,
-};
+} satisfies Record<string, SubChart>;
+
+type ViewMode = keyof typeof SubChartComponents;
+
+const isViewMode = (value: string): value is ViewMode =>
+  value in SubChartComponents;
 
 export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
   portfolioNames,
@@ -26,7 +27,6 @@ export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
   const [range, setRange] = useState<ChartRange>("Max");
 
   const SubChart = SubChartComponents[viewMode];
-  const showRangeSelector = viewMode !== "forecast";
 
   const handleSelect = (mode: ViewMode) => {
     setViewMode(mode);
@@ -34,7 +34,7 @@ export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
 
   const handleMobileChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
-    if (value === "total" || value === "profitLoss" || value === "forecast") {
+    if (isViewMode(value)) {
       setViewMode(value);
     }
   };
@@ -45,9 +45,7 @@ export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
         <div className={styles.header}>
           <Heading level="section">Balances</Heading>
           <div className={styles.controls}>
-            {showRangeSelector && (
-              <ChartRangeSelector value={range} onChange={setRange} />
-            )}
+            <ChartRangeSelector value={range} onChange={setRange} />
             <div className="md:hidden">
               <Select
                 name="chart-view-mode"
@@ -56,7 +54,6 @@ export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
               >
                 <option value="total">Total Value</option>
                 <option value="profitLoss">Profit / Loss</option>
-                <option value="forecast">Forecast</option>
               </Select>
             </div>
             <div className="hidden md:inline-flex">
@@ -76,14 +73,6 @@ export const PortfolioBalancesChart: FC<{ portfolioNames: string[] }> = ({
                   aria-label="profit/loss"
                 >
                   Profit / Loss
-                </ToggleItem>
-                <ToggleItem
-                  value="forecast"
-                  selected={viewMode === "forecast"}
-                  onSelect={handleSelect}
-                  aria-label="forecast"
-                >
-                  Forecast
                 </ToggleItem>
               </ToggleGroup>
             </div>
