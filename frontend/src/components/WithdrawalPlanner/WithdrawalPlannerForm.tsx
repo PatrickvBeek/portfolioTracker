@@ -461,8 +461,6 @@ export function WithdrawalPlannerForm({
   return (
     <form className={styles.sectionCard} onSubmit={handleSubmit} noValidate>
       <div className={styles.sectionBody}>
-        <Heading level="h1">Withdrawal Planner</Heading>
-
         <section className={styles.formGroup}>
           <Heading level="section">Assumptions</Heading>
           <div className={styles.controlsGrid}>
