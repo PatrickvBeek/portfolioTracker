@@ -243,24 +243,24 @@ describe("WithdrawalPlannerResult", () => {
     expect(screen.queryByTestId("chart-container")).not.toBeInTheDocument();
   });
 
-  it("shows the chart and the simulation count for a successful forecast", () => {
+  it("shows the chart for a successful forecast", () => {
     renderSummary();
 
     expect(screen.getByTestId("chart-container")).toBeInTheDocument();
     expect(screen.getByTestId("withdrawal-planner-chart")).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Based on 1[.,]000 simulations\.$/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Based on market return assumptions.")
-    ).toBeInTheDocument();
   });
 
-  it("uses the scenario snapshot stored with the result", () => {
-    renderResult({ scenario: "portfolio" });
+  it("uses the scenario snapshot stored with the result", async () => {
+    const { user } = renderResult({ scenario: "portfolio" });
+
+    await user.click(
+      screen.getByRole("button", { name: "Assumptions and method" })
+    );
 
     expect(
-      screen.getByText("Based on portfolio return assumptions.")
+      screen.getByText(
+        "Return and volatility come from the selected scenario: Your Portfolio."
+      )
     ).toBeInTheDocument();
   });
 
@@ -283,7 +283,14 @@ describe("WithdrawalPlannerResult", () => {
       screen.getByText(/^Each forecast uses 1[.,]000 simulations\.$/)
     ).toBeInTheDocument();
     expect(
-      screen.getByText("The allocation stays constant in both phases.")
+      screen.getByText(
+        "The allocation stays constant in both phases. If you plan to de-risk at retirement, ruin risk may be higher than shown."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Contributions are nominal and do not rise with inflation."
+      )
     ).toBeInTheDocument();
     expect(
       screen.getByText("The projection ignores taxes, fees, and fund costs.")
@@ -316,26 +323,12 @@ describe("WithdrawalPlannerResult", () => {
       )
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("The allocation stays constant in both phases.")
+      screen.queryByText(/The allocation stays constant/)
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/Withdrawals rise/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Ruin occurs/)).not.toBeInTheDocument();
     expect(
       screen.getByText("All displayed balances are in today's money.")
     ).toBeInTheDocument();
-  });
-
-  it("shows the de-risking note after the chart", () => {
-    renderSummary();
-
-    const note = screen.getByText(/This forecast assumes the same allocation/);
-    const chart = screen.getByTestId("chart-container");
-
-    expect(
-      chart.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
-    expect(note).toHaveTextContent(
-      "If you plan to de-risk at retirement, ruin risk may be higher than shown."
-    );
   });
 });

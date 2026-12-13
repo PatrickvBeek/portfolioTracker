@@ -7,7 +7,6 @@ export const styles = {
   headline: "text-2xl font-semibold text-text tabular-nums",
   headlineMuted: "text-sm text-text-muted",
   chartTitle: "text-lg font-semibold text-text",
-  chartSubtitle: "text-sm text-text-muted",
   assumptions: "border-t border-border pt-4",
   assumptionsTrigger:
     "flex w-full cursor-pointer items-center justify-between gap-2 text-sm " +
@@ -24,11 +23,6 @@ export const styles = {
   metricLabel: "text-xs text-text-muted",
   metricValue: "text-lg font-semibold text-text tabular-nums",
   ruinNote: "text-sm text-danger",
-  note: "text-xs text-text-muted",
-  info:
-    "flex items-start gap-2 rounded-md border border-accent-muted " +
-    "bg-accent-soft p-3 text-sm text-text-muted",
-  infoIcon: "w-4 h-4 shrink-0 text-accent",
   emptyState: "text-center p-12",
   controlsGrid:
     "grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 items-start max-md:grid-cols-1 max-md:gap-4",

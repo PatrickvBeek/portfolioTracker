@@ -130,7 +130,6 @@ describe("WithdrawalPlanner", () => {
     expect(screen.queryByText(/ran out of money/)).not.toBeInTheDocument();
     expect(screen.queryByText(/de-risk at retirement/)).not.toBeInTheDocument();
     expect(screen.getByTestId("chart-container")).toBeInTheDocument();
-    expect(screen.getByText(/Based on .* simulations\./)).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Years in retirement"));
     await user.type(screen.getByLabelText("Years in retirement"), "20");
@@ -168,27 +167,19 @@ describe("WithdrawalPlanner", () => {
     expect(
       screen.getByRole("heading", { name: "Projected balance" })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Median and 90% confidence interval, in today's money.")
-    ).toBeInTheDocument();
     expect(screen.getByText("90% confidence interval")).toHaveClass(
       "recharts-legend-item-text"
     );
 
     await user.click(screen.getByRole("radio", { name: "68%" }));
 
-    expect(
-      screen.getByText("Median and 90% confidence interval, in today's money.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("90% confidence interval")).toHaveClass(
+      "recharts-legend-item-text"
+    );
 
     await user.click(getSimulateButton());
 
-    expect(
-      await screen.findByText(
-        "Median and 68% confidence interval, in today's money."
-      )
-    ).toBeInTheDocument();
-    expect(screen.getByText("68% confidence interval")).toHaveClass(
+    expect(await screen.findByText("68% confidence interval")).toHaveClass(
       "recharts-legend-item-text"
     );
   });

@@ -1,5 +1,5 @@
 import * as Collapsible from "@radix-ui/react-collapsible";
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { asLocaleEuro } from "../charts/chartUtils";
 import { ChartContainer } from "../charts/ChartContainer";
 import {
@@ -23,7 +23,6 @@ type WithdrawalPlannerResultProps = {
 
 type WithdrawalSummaryProps = {
   summary: WithdrawalResultSummary;
-  scenario: ReturnScenario;
   hasWithdrawalPhase: boolean;
 };
 
@@ -34,11 +33,6 @@ type SuccessView = {
   ruinLabel: string;
   outcomeNote: string;
   showRuinNote: boolean;
-};
-
-type SimulationNotes = {
-  simulationNote: string;
-  assumptionNote: string;
 };
 
 type BalanceCheckpoint = {
@@ -93,14 +87,6 @@ const buildSuccessView = (summary: WithdrawalResultSummary): SuccessView => {
   };
 };
 
-const buildSimulationNotes = (
-  summary: WithdrawalResultSummary,
-  scenario: ReturnScenario
-): SimulationNotes => ({
-  simulationNote: `Based on ${summary.simulationCount.toLocaleString()} simulations.`,
-  assumptionNote: `Based on ${scenario} return assumptions.`,
-});
-
 const buildBalanceCheckpoints = (
   summary: WithdrawalResultSummary,
   hasWithdrawalPhase: boolean
@@ -137,9 +123,12 @@ const buildAssumptionItems = ({
   ];
 
   if (hasWithdrawalPhase) {
-    items.push("The allocation stays constant in both phases.");
+    items.push(
+      "The allocation stays constant in both phases. If you plan to de-risk at retirement, ruin risk may be higher than shown."
+    );
   }
 
+  items.push("Contributions are nominal and do not rise with inflation.");
   items.push("The projection ignores taxes, fees, and fund costs.");
 
   if (hasWithdrawalPhase) {
@@ -199,10 +188,8 @@ const BalanceMetric = ({ label, value }: { label: string; value: string }) => (
 
 function WithdrawalSummary({
   summary,
-  scenario,
   hasWithdrawalPhase,
 }: WithdrawalSummaryProps) {
-  const notes = buildSimulationNotes(summary, scenario);
   const checkpoints = buildBalanceCheckpoints(summary, hasWithdrawalPhase);
   const success = hasWithdrawalPhase ? buildSuccessView(summary) : undefined;
 
@@ -248,8 +235,6 @@ function WithdrawalSummary({
           The median simulation is ruined before the plan ends.
         </p>
       )}
-      <p className={styles.note}>{notes.simulationNote}</p>
-      <p className={styles.headlineMuted}>{notes.assumptionNote}</p>
     </div>
   );
 }
@@ -275,18 +260,11 @@ function ResultContent({
     <>
       <WithdrawalSummary
         summary={result.summary}
-        scenario={scenario}
         hasWithdrawalPhase={result.hasWithdrawalPhase}
       />
       {result.chartData.length > 0 && (
         <>
-          <div className="flex flex-col gap-1">
-            <h3 className={styles.chartTitle}>Projected balance</h3>
-            <p className={styles.chartSubtitle}>
-              Median and {confidenceLevel}% confidence interval, in today's
-              money.
-            </p>
-          </div>
+          <h3 className={styles.chartTitle}>Projected balance</h3>
           <ChartContainer isLoading={false}>
             <WithdrawalPlannerChart
               data={result.chartData}
@@ -294,16 +272,6 @@ function ResultContent({
               retirementTimestamp={result.retirementTimestamp}
             />
           </ChartContainer>
-          {result.hasWithdrawalPhase && (
-            <div className={styles.info}>
-              <Info className={styles.infoIcon} aria-hidden={true} />
-              <span>
-                This forecast assumes the same allocation throughout. If you
-                plan to de-risk at retirement, ruin risk may be higher than
-                shown.
-              </span>
-            </div>
-          )}
         </>
       )}
       <AssumptionsBlock

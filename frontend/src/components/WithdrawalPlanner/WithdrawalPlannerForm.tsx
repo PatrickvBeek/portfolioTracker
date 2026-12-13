@@ -234,7 +234,7 @@ const WithdrawalField = ({
     ? "No withdrawal phase. The result shows accumulation only."
     : effectiveValue === undefined
       ? "Enter an amount."
-      : "In today's money. Rises with inflation.";
+      : undefined;
 
   return (
     <div className={styles.controlGroup}>
@@ -247,16 +247,18 @@ const WithdrawalField = ({
         step={100}
         suffix="€ per month"
         disabled={disabled}
-        describedBy="withdrawal-withdrawal-helper"
+        describedBy={helper ? "withdrawal-withdrawal-helper" : undefined}
         onChange={(raw) => {
           setDraft(raw);
           onChange(raw === "" ? null : parseMonthlyWithdrawal(raw));
         }}
         onBlur={() => setDraft(undefined)}
       />
-      <p id="withdrawal-withdrawal-helper" className={styles.helperText}>
-        {helper}
-      </p>
+      {helper && (
+        <p id="withdrawal-withdrawal-helper" className={styles.helperText}>
+          {helper}
+        </p>
+      )}
       {!disabled && effectiveValue === 0 && (
         <p className={styles.helperText}>
           No withdrawals. The plan cannot run out of money.
@@ -285,17 +287,12 @@ const PercentField = ({
         max={INFLATION_MAX_PERCENT}
         step={0.5}
         suffix="%"
-        describedBy="withdrawal-inflation-helper"
         onChange={(raw) => {
           setDraft(raw);
           onChange(raw);
         }}
         onBlur={() => setDraft(undefined)}
       />
-      <p id="withdrawal-inflation-helper" className={styles.helperText}>
-        Raises withdrawals at {percent}% per year and converts results and
-        historical contributions to today's money.
-      </p>
     </div>
   );
 };
@@ -488,9 +485,6 @@ export function WithdrawalPlannerForm({
               onChange={(level) => onParameterChange("confidenceLevel", level)}
             />
           </div>
-          <p className={styles.helperText}>
-            Contributions are nominal and do not rise with inflation.
-          </p>
         </section>
 
         <section className={styles.formGroup}>
