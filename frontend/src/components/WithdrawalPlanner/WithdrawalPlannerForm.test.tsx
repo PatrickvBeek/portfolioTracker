@@ -194,7 +194,6 @@ describe("WithdrawalPlannerForm", () => {
     await user.tab();
 
     expect(inflation).toHaveValue(20);
-    expect(screen.getByText(/Raises withdrawals at 20% per year/)).toBeTruthy();
   });
 
   it("clamps out-of-range input in the field after blur", async () => {

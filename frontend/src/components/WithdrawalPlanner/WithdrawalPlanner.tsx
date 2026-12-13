@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DEFAULT_INFLATION_RATE } from "../../hooks/inflation/inflationHooks";
+import { Heading } from "../ui/Heading";
 import {
   PLANNER_CONFIDENCE_LEVELS,
   type WithdrawalPlannerParameters,
@@ -43,6 +44,7 @@ const WithdrawalPlanner = ({
 
   return (
     <div className={styles.container}>
+      <Heading level="h1">Withdrawal Planner</Heading>
       <WithdrawalPlannerForm
         planStart={planStart}
         parameters={params}
